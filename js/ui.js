@@ -63,6 +63,7 @@ function login(u){
     user = u; WZ.store.setSession(u);
     $("authPw").value = ""; authMsg("");
     ui.showHome();
+    if(!localStorage.getItem("wz_tutorial_seen_v1")){ localStorage.setItem("wz_tutorial_seen_v1","1"); openHelp(); }
 }
 function logout(){ user = null; WZ.store.setSession(null); cancelAnimationFrame(heroRaf); show("auth"); }
 
@@ -321,8 +322,8 @@ function openGift(){
 function openHelp(){
     openModal("HOW TO PLAY", `
     <div class="infoCard"><h3>CONTROLS</h3>
-        <p><b>Phone / tablet:</b> left thumb = move · right thumb = aim &amp; fire · ⟳ button = reload.</p>
-        <p><b>Keyboard + mouse:</b> WASD / arrows = move · mouse = aim · left click = fire · R = reload · Esc / P = pause.</p></div>
+        <p><b>Phone / tablet:</b> right thumb = move · left thumb = aim &amp; fire · hold and drag the thumb to control your player · ⟳ = reload.</p>
+        <p><b>PC:</b> WASD / arrow keys = move · mouse = aim · left click = shoot · R = reload · Esc / P = pause.</p></div>
     <div class="infoCard"><h3>SURVIVAL</h3><ul>
         <li>Zombies attack from the left. Clear all of them to finish a wave.</li>
         <li>Each wave rewards ${CFG.ECONOMY.waveCoinsMin}-${CFG.ECONOMY.waveCoinsMax} coins, some ammo and a little health.</li>
