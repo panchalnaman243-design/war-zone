@@ -130,10 +130,10 @@ function initOnce(){
             return;
         }
         WZ.isTouch = true;
-        const s = x < W * .5 ? stick.move : stick.aim;
+        const s = x < W * .5 ? stick.aim : stick.move;
         if(s.id !== null) return;
         s.id = e.pointerId; s.ox = s.x = x; s.oy = s.y = y;
-        showStick(s === stick.move ? "stickL" : "stickR", x, y, 0, 0);
+        showStick(s === stick.move ? "stickR" : "stickL", x, y, 0, 0);
         if(s === stick.aim) s.active = false;
     });
     layer.addEventListener("pointermove", e => {
@@ -147,14 +147,14 @@ function initOnce(){
             let dx = x - s.ox, dy = y - s.oy; const d = Math.hypot(dx, dy);
             if(d > STICK_R){ dx = dx / d * STICK_R; dy = dy / d * STICK_R; }
             if(key === "aim") s.active = d > STICK_R * .28;
-            showStick(key === "move" ? "stickL" : "stickR", s.ox, s.oy, dx, dy);
+            showStick(key === "move" ? "stickR" : "stickL", s.ox, s.oy, dx, dy);
         }
     });
     const up = e => {
         if(e.pointerType === "mouse"){ if(e.button === 0) mouse.down = false; return; }
         for(const key of ["move", "aim"]){
             const s = stick[key];
-            if(s.id === e.pointerId){ s.id = null; s.active = false; hideStick(key === "move" ? "stickL" : "stickR"); }
+            if(s.id === e.pointerId){ s.id = null; s.active = false; hideStick(key === "move" ? "stickR" : "stickL"); }
         }
     };
     layer.addEventListener("pointerup", up);
