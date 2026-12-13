@@ -51,7 +51,26 @@ WZ.assets = {
         const items = this.list(); let done = 0;
         return Promise.all(items.map(([key, src]) => new Promise(res => {
             const im = new Image();
-            im.onload = im.onerror = () => { IMG[key] = im.naturalWidth ? ((key === "void_reaper_full" || key === "doom_launcher_full") ? removeWhiteBackground(im) : im) : null; done++; onProgress && onProgress(done / items.length); res(); };
+            let settled = false;
+            const finish = () => {
+                if(settled) return;
+                settled = true;
+                clearTimeout(fallback);
+                try{
+                    IMG[key] = im.naturalWidth
+                        ? ((key === "void_reaper_full" || key === "doom_launcher_full") ? removeWhiteBackground(im) : im)
+                        : null;
+                }catch(err){
+                    console.warn("Asset processing skipped:", src, err);
+                    IMG[key] = null;
+                }
+                done++;
+                onProgress && onProgress(done / items.length);
+                res();
+            };
+            const fallback = setTimeout(finish, 12000);
+            im.onload = finish;
+            im.onerror = finish;
             im.src = src;
         })));
     }
