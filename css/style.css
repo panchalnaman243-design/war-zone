@@ -297,3 +297,7 @@ html.fxBlur .screen{filter:blur(5px)}
 .plate.safeHint{background:#2ee6a0;box-shadow:0 0 12px #2ee6a0}
 .plate.done{background:#2a7d5e}
 .plate.trap{background:#8a2020}
+
+
+/* WAR ZONE ranked progression */
+.rankPanel{margin:8px 0 12px;padding:9px 10px;border:1px solid rgba(39,227,139,.35);border-radius:9px;background:linear-gradient(110deg,rgba(39,227,139,.12),rgba(18,185,108,.04));display:flex;flex-direction:column;gap:3px}.rankPanel b{font-size:12px;letter-spacing:1.2px;color:#27e38b}.rankPanel span{font-size:10px;color:var(--muted)}

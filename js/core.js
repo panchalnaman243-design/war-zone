@@ -46,6 +46,7 @@ WZ.normalizeUser = function(u){
     u.coins = WZ.safeInt(u.coins, E.startCoins);
     u.score = WZ.safeInt(u.score); u.bestScore = WZ.safeInt(u.bestScore);
     u.xp = WZ.safeInt(u.xp); u.level = Math.max(1, WZ.safeInt(u.level, 1));
+    u.rankXp = WZ.safeInt(u.rankXp);
     u.wave = Math.max(1, WZ.safeInt(u.wave, 1)); u.kills = WZ.safeInt(u.kills);
     u.weapon = WZ.WEAPONS[u.weapon] ? u.weapon : "pistol";
     u.character = WZ.CHARACTERS[u.character] ? u.character : "civilian";
@@ -75,6 +76,30 @@ WZ.normalizeUser = function(u){
 };
 
 WZ.activeSkin = u => u.skin[u.weapon] || WZ.defaultSkin(u.weapon);
+WZ.RANKS = [
+    { name: "SCOUT", division: "I", min: 0, next: 167 },
+    { name: "SCOUT", division: "II", min: 167, next: 334 },
+    { name: "SCOUT", division: "III", min: 334, next: 500 },
+    { name: "BOSS", division: "I", min: 500, next: 833 },
+    { name: "BOSS", division: "II", min: 833, next: 1167 },
+    { name: "BOSS", division: "III", min: 1167, next: 1500 },
+    { name: "HUNTER", division: "I", min: 1500, next: 2000 },
+    { name: "HUNTER", division: "II", min: 2000, next: 2500 },
+    { name: "HUNTER", division: "III", min: 2500, next: 3000 },
+    { name: "WARLORD", division: "I", min: 3000, next: 3667 },
+    { name: "WARLORD", division: "II", min: 3667, next: 4333 },
+    { name: "WARLORD", division: "III", min: 4333, next: 5000 },
+    { name: "LEGEND", division: "I", min: 5000, next: 6000 },
+    { name: "LEGEND", division: "II", min: 6000, next: 7000 },
+    { name: "LEGEND", division: "III", min: 7000, next: null }
+];
+WZ.rankInfo = xp => {
+    const value = Math.max(0, WZ.safeInt(xp));
+    let rank = WZ.RANKS[0];
+    for(const item of WZ.RANKS){ if(value >= item.min) rank = item; else break; }
+    return rank;
+};
+
 
 /* ---------- password hashing (SHA-256, falls back to a weak hash if WebCrypto is missing) ---------- */
 WZ.hashPw = async function(id, pw){

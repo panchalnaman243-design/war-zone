@@ -201,6 +201,9 @@ function start(user, online){
     };
     G.map = WZ.MAPS[user.currentMap] || WZ.MAPS.city;
     G.online = online ? { code: online.code, playerId: online.playerId, account:online.account, lastMove: 0, hp: undefined, hasState:false } : null;
+    G.rankMode = !G.online && WZ.safeInt(user.level, 1) >= 50;
+    G.rankMatchBonusPaid = false;
+    if(G.rankMode) banner("RANK MODE · ENEMY HEALTH x2");
     G.duel = !!(online && online.duel); G.onlineWallet = online && Number(online.wallet) || 0; G.duelWins = [];
     G.remote = [];
     G.maxHp = user.character === "void_reaper" ? 99999 : (G.online ? 100 : ch.health + upg("iron_heart") * 10);   // online: server uses 100 hp
@@ -275,6 +278,7 @@ function saveProgress(dead){
     u.bestScore = Math.max(u.bestScore, G.score);
     u.wave = Math.max(u.wave, G.wave);
     u.xp += G.wave * 10 + Math.floor(G.score / 50);
+    if(G.rankMode && !G.rankMatchBonusPaid){ u.rankXp = WZ.safeInt(u.rankXp) + 50; G.rankMatchBonusPaid = true; WZ.ui.refreshRank && WZ.ui.refreshRank(); }
     WZ.ui.levelCheck(u);
     WZ.ui.saveUser(u);
 }
@@ -877,6 +881,7 @@ function update(dt, f){
             const reward = WZ.randInt(CFG.ECONOMY.waveCoinsMin, CFG.ECONOMY.waveCoinsMax);
             G.user.coins += reward; G.coinsEarned += reward;
             G.user.wave = Math.max(G.user.wave, G.wave + 1);
+            if(G.rankMode){ G.user.rankXp = WZ.safeInt(G.user.rankXp) + 12; WZ.ui.refreshRank && WZ.ui.refreshRank(); }
             G.wave++;
             G.reserve += Math.floor(G.wp.reserve * .3);
             G.hp = Math.min(G.maxHp, G.hp + Math.ceil(G.maxHp * .12));
@@ -1006,6 +1011,11 @@ function killZombie(z, ang){
     const u = G.user;
     u.kills = (u.kills || 0) + 1;
     u.xp += CFG.ECONOMY.xpPerKill;
+    if(G.rankMode){
+        const rankReward = z.type === "boss" ? 25 : (z.type === "normal" ? 2 : 7);
+        u.rankXp = WZ.safeInt(u.rankXp) + rankReward;
+        WZ.ui.refreshRank && WZ.ui.refreshRank();
+    }
     const m = WZ.MISSIONS[u.missionIndex % WZ.MISSIONS.length];
     if(m.type === "kills") u.missionProgress++;
     if(CFG.ECONOMY.coinPerKill){
@@ -1060,7 +1070,7 @@ function spawnLogic(dt){
     if(G.bossPending){ type = "boss"; G.bossPending = false; }
     const st = ZSTAT[type], w = G.wave;
     const baseHp = 35 + w * 9;
-    const hp = type === "boss" ? 500 + w * 60 : baseHp * st.hp;
+    const hp = (type === "boss" ? 500 + w * 60 : baseHp * st.hp) * (G.rankMode ? 2 : 1);
     const h = charH * st.size;
     const variants = WZ.ZOMBIE_TYPES[type].shirts.length;
     G.zombies.push({
@@ -1140,7 +1150,7 @@ function hurtPlayer(dmg){
 function hud(force){
     const h = G.hud, set = (k, v, fn) => { if(force || h[k] !== v){ h[k] = v; fn(v); } };
     set("score", G.score, v => $("hudScore").textContent = WZ.fmt(v));
-    const waveLabel = G.duel ? `R${G.wave} · ${(G.duelWins.find(p=>p.id===G.online.playerId)||{}).wins||0}-${(G.duelWins.find(p=>p.id!==G.online.playerId)||{}).wins||0}` : G.wave;
+    const waveLabel = G.duel ? `R${G.wave} · ${(G.duelWins.find(p=>p.id===G.online.playerId)||{}).wins||0}-${(G.duelWins.find(p=>p.id!==G.online.playerId)||{}).wins||0}` : G.rankMode ? `RANK · ${G.wave}` : G.wave;
     set("wave", waveLabel, v => $("hudWave").textContent = v);
     const hp = Math.max(0, Math.ceil(G.hp));
     set("hp", hp, v => {

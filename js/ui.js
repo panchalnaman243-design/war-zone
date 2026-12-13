@@ -29,6 +29,7 @@ ui.levelCheck = function(u){
     while(u.xp >= u.level * 100){ u.xp -= u.level * 100; u.level++; }
 };
 ui.currentUser = () => user;
+ui.refreshRank = () => { if(user) updateHome(); };
 
 /* ---------------------------------------------------------
    AUTH
@@ -99,6 +100,11 @@ function updateHome(){
     $("titleView").textContent = tt ? "◆ " + tt.name : "NO TITLE (tap to choose)";
     $("xpFill").style.width = Math.min(100, u.xp / (u.level * 100) * 100) + "%";
     $("xpText").textContent = `XP ${u.xp} / ${u.level * 100}`;
+    const rank = WZ.rankInfo(u.rankXp);
+    const rankBox = $("rankView");
+    if(rankBox) rankBox.innerHTML = u.level >= 50
+        ? `<b>${rank.name} ${rank.division}</b><span>${fmt(u.rankXp)} RANK EXP · ${rank.next ? fmt(rank.next - u.rankXp) + " to next" : "MAX RANK"}</span>`
+        : `<b>RANK MODE LOCKED</b><span>Reach Level 50 to unlock</span>`;
     $("bestView").textContent = fmt(u.bestScore);
     $("waveView").textContent = u.wave;
     $("killsView").textContent = fmt(u.kills);
