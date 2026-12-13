@@ -239,7 +239,7 @@ function charCard(id){
 }
 function skinImage(id){
     const art = WZ.assets && WZ.assets.img(id);
-    return id === "shotgun_kitsune" && art && art.toDataURL ? art.toDataURL() : `assets/guns/${id}.webp`;
+    return id === "shotgun_kitsune" ? "assets/guns/shotgun_kitsune.png" : `assets/guns/${id}.webp`;
 }
 function weaponCard(id){
     const w = WZ.WEAPONS[id], owned = user.ownedWeapons.includes(id), eq = user.weapon === id;
