@@ -10,6 +10,7 @@ const net = { ws: null, acct: null, wallet: 0, code: null, playerId: null, host:
 const globalSyncKeys = new Map();
 let lastLeaderboardRequest = 0;
 const handlers = {};
+let adminPlayersCallback = null;
 
 function say(text, ok){
     const el = $("onMsg");
@@ -212,6 +213,20 @@ handlers.CODE_ERROR = m => {
 handlers.GLOBAL_LEADERBOARD = m => {
     if(WZ.ui && WZ.ui.renderLeaderboard) WZ.ui.renderLeaderboard(m.players || []);
 };
+handlers.ADMIN_PLAYERS = m => {
+    if(typeof adminPlayersCallback === "function"){
+        const callback = adminPlayersCallback;
+        adminPlayersCallback = null;
+        callback(null, m.players || [], m.total || 0);
+    }
+};
+handlers.ADMIN_PLAYERS_ERROR = m => {
+    if(typeof adminPlayersCallback === "function"){
+        const callback = adminPlayersCallback;
+        adminPlayersCallback = null;
+        callback(m.message || "Could not load global players.", [], 0);
+    }
+};
 handlers.REGISTERED = () => say("Account created. Now log in.", true);
 handlers.AUTHED = m => {
     net.acct = m.id; net.wallet = m.coins; render();
@@ -274,6 +289,22 @@ WZ.online = {
     send,
     syncGlobalUser,
     refreshLeaderboard,
+    fetchAdminPlayers(callback){
+        const u = WZ.ui.currentUser();
+        if(!u || !["NITIN","NAMAN","LOVEKESH"].includes(u.id) || !u.pw){
+            callback && callback("Admin authorization required.", [], 0);
+            return false;
+        }
+        if(adminPlayersCallback) adminPlayersCallback("A player search is already running.", [], 0);
+        adminPlayersCallback = callback;
+        connect(() => {
+            if(!send({ type:"ADMIN_PLAYERS", id:u.id, credential:u.pw })){
+                const done = adminPlayersCallback; adminPlayersCallback = null;
+                done && done("Could not connect to the player database.", [], 0);
+            }
+        });
+        return true;
+    },
     redeemCode(code){
         const u = WZ.ui.currentUser();
         if(!u || !u.pw) return false;
