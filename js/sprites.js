@@ -44,7 +44,7 @@ WZ.assets = {
             l.push([`${c}_${p}`, `assets/characters/${c}_${p}.webp`])));
         l.push(["void_reaper_full", "Gemini_Generated_Image_5boln25boln25bol.png"]);
         l.push(["doom_launcher_full", "assets/Doom%20Launcher.webp"]);
-        Object.keys(A.guns).forEach(g => l.push([g, `assets/guns/${g}.webp`]));
+        Object.keys(A.guns).filter(g => g !== "shotgun_kitsune").forEach(g => l.push([g, `assets/guns/${g}.webp`]));
         return l;
     },
     load(onProgress){
