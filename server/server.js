@@ -510,6 +510,29 @@ async function onMessage(ws, raw) {
       throw err;
     } finally { client.release(); }
   }
+  // Admin-only full player directory. Authenticate with the same hashed account credential
+  // used by GLOBAL_SYNC; never expose password hashes or private account fields.
+  if (msg.type === "ADMIN_PLAYERS") {
+    if (!pool) return send(ws, "ADMIN_PLAYERS_ERROR", { message: "Player database is unavailable." });
+    const id = cleanId(msg.id);
+    const credential = String(msg.credential || "");
+    if (!ADMIN_ACCOUNT_IDS.has(id) || !/^[a-f0-9]{8,128}$/i.test(credential)) {
+      return send(ws, "ADMIN_PLAYERS_ERROR", { message: "Admin authorization failed." });
+    }
+    const auth = await pool.query(
+      "SELECT credential_salt, credential_hash FROM global_players WHERE player_id=$1",
+      [id]
+    );
+    if (!auth.rowCount || !passwordMatches(credential, {
+      salt: auth.rows[0].credential_salt, hash: auth.rows[0].credential_hash
+    })) {
+      return send(ws, "ADMIN_PLAYERS_ERROR", { message: "Admin account verification failed. Sync your account and try again." });
+    }
+    const result = await pool.query(
+      'SELECT player_id AS id, level, coins, best_score AS "bestScore" FROM global_players ORDER BY player_id ASC LIMIT 5000'
+    );
+    return send(ws, "ADMIN_PLAYERS", { players: result.rows, total: result.rowCount });
+  }
   // Public global leaderboard: read player records from PostgreSQL.
   if (msg.type === "GLOBAL_LEADERBOARD") {
     if (!pool) return send(ws, "GLOBAL_SYNC_ERROR", { message: "Leaderboard database is not connected yet." });
