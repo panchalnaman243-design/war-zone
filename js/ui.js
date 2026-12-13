@@ -237,11 +237,15 @@ function charCard(id){
         <div class="bars">${bar("SPEED", pct(c.speed, 1.2))}${bar("HEALTH", pct(c.health, 130))}${bar("DAMAGE", pct(c.damage, 1.4))}${bar("RELOAD", pct(1.2 - c.reload, .5))}</div>
         ${action(owned, eq, c.price, "char", id)}</div>`;
 }
+function skinImage(id){
+    const art = WZ.assets && WZ.assets.img(id);
+    return id === "shotgun_kitsune" && art && art.toDataURL ? art.toDataURL() : `assets/guns/${id}.webp`;
+}
 function weaponCard(id){
     const w = WZ.WEAPONS[id], owned = user.ownedWeapons.includes(id), eq = user.weapon === id;
     const skin = user.skin[id];
     return `<div class="shopItem ${eq ? "equipped" : ""}">
-        <div class="itemVisual gun"><img src="assets/guns/${skin}.webp" alt="${w.name}" draggable="false"></div>
+        <div class="itemVisual gun"><img src="${skinImage(skin)}" alt="${w.name}" draggable="false"></div>
         <div class="itemName">${w.name}</div>
         <div class="bars">${bar("DAMAGE", pct(w.damage * w.pellets * .6, 100))}${bar("RATE", pct(1000 / w.fireRate, 14))}${bar("MAG", pct(w.mag, 100))}${bar("RANGE", pct(w.speed, 30))}</div>
         <div class="itemDesc">${w.pellets > 1 ? "Spread shot · " : ""}${w.pierce ? "Pierces enemies · " : ""}Mag ${w.mag} · Reserve ${w.reserve}</div>
@@ -252,7 +256,7 @@ function skinCard(id){
     const owned = user.ownedSkins.includes(id), eq = user.skin[s.weapon] === id;
     return `<div class="shopItem ${s.rarity} ${eq ? "equipped" : ""}">
         <span class="badge ${s.rarity}">${s.rarity.toUpperCase()}</span>
-        <div class="itemVisual gun"><img src="assets/guns/${id}.webp" alt="${s.name}" draggable="false"></div>
+        <div class="itemVisual gun"><img src="${skinImage(id)}" alt="${s.name}" draggable="false"></div>
         <div class="itemName">${s.name}</div>
         <div class="itemDesc">${w.name} skin${user.ownedWeapons.includes(s.weapon) ? "" : " · weapon not owned yet"}</div>
         ${action(owned, eq, s.price, "skin", id)}</div>`;
