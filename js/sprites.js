@@ -72,7 +72,43 @@ WZ.assets = {
             im.onload = finish;
             im.onerror = finish;
             im.src = src;
-        })));
+        }))).then(() => {
+            const base = IMG.shotgun_std;
+            if(base){
+                const c = document.createElement("canvas");
+                c.width = base.width; c.height = base.height;
+                const g = c.getContext("2d");
+                g.drawImage(base, 0, 0);
+                g.globalCompositeOperation = "source-atop";
+                g.fillStyle = "rgba(145, 12, 35, .76)";
+                g.fillRect(0, 0, c.width, c.height);
+                g.globalCompositeOperation = "source-over";
+                // Kitsune crest and fox-mask markings.
+                g.lineCap = "round"; g.lineJoin = "round";
+                g.strokeStyle = "#f7d98a"; g.lineWidth = 3;
+                g.beginPath(); g.moveTo(54, 20); g.lineTo(73, 8); g.lineTo(88, 22); g.lineTo(103, 8); g.lineTo(120, 22); g.stroke();
+                g.fillStyle = "#fff0dc"; g.strokeStyle = "#25151d"; g.lineWidth = 2;
+                g.beginPath(); g.moveTo(75, 28); g.lineTo(82, 10); g.lineTo(92, 22); g.lineTo(102, 10); g.lineTo(108, 29); g.quadraticCurveTo(92, 43, 75, 28); g.fill(); g.stroke();
+                g.fillStyle = "#c91f43";
+                g.beginPath(); g.moveTo(84, 25); g.lineTo(89, 29); g.lineTo(94, 25); g.lineTo(89, 34); g.fill();
+                // Cherry-blossom marks along the receiver.
+                for(const [x,y] of [[154,48],[188,60],[244,43],[306,50],[360,38]]){
+                    g.fillStyle = "#ffd6e5";
+                    for(let i=0;i<5;i++){
+                        const a=i*Math.PI*2/5;
+                        g.beginPath(); g.arc(x+Math.cos(a)*5,y+Math.sin(a)*5,3.4,0,Math.PI*2); g.fill();
+                    }
+                    g.fillStyle="#f5c65e"; g.beginPath(); g.arc(x,y,2.2,0,Math.PI*2); g.fill();
+                }
+                // Gold trim and cyan spirit-flame accents.
+                g.strokeStyle="#f5c65e"; g.lineWidth=2.2;
+                g.beginPath(); g.moveTo(18,86); g.lineTo(42,92); g.lineTo(66,80); g.moveTo(126,16); g.lineTo(420,16); g.stroke();
+                g.strokeStyle="#59eaff"; g.lineWidth=4; g.shadowColor="#35dfff"; g.shadowBlur=10;
+                g.beginPath(); g.moveTo(30,48); g.quadraticCurveTo(55,20,74,46); g.moveTo(285,24); g.quadraticCurveTo(310,5,326,28); g.stroke();
+                g.shadowBlur=0;
+                IMG.shotgun_kitsune = c;
+            }
+        });
     }
 };
 
