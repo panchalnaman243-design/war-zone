@@ -1014,6 +1014,7 @@ function killZombie(z, ang){
     if(G.rankMode){
         const rankReward = z.type === "boss" ? 25 : (z.type === "normal" ? 2 : 7);
         u.rankXp = WZ.safeInt(u.rankXp) + rankReward;
+        WZ.ui.saveUser(u);
         WZ.ui.refreshRank && WZ.ui.refreshRank();
     }
     const m = WZ.MISSIONS[u.missionIndex % WZ.MISSIONS.length];
