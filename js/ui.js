@@ -360,7 +360,7 @@ const TERM_HELP = [
     "/maxupg              set every upgrade to level 10",
     "/power               open the secret admin power shop",
     "/stats               my level, coins and best score",
-    "/players             list local players",
+    "/players             list all online registered players",
     "/ban <ID>            block an account from logging in on this device",
     "/unban <ID>          allow a banned account to log in again",
     "/login <ID>          switch to an account WITHOUT a password (dev only)",
@@ -439,7 +439,15 @@ function termRun(line){
         return [`${user.id}: level ${user.level}, coins ${fmt(user.coins)}, best score ${fmt(user.bestScore)}, kills ${fmt(user.kills || 0)}`];
     }
     if(cmd === "players"){
-        return Object.values(WZ.store.getUsers()).map(u => `${u.id}  LV ${u.level}  coins ${fmt(u.coins)}`);
+        if(!WZ.online || !WZ.online.fetchAdminPlayers) return ["Online player directory is unavailable."];
+        WZ.toast("Loading all registered players...", "good");
+        WZ.online.fetchAdminPlayers((error, players, total) => {
+            if(error){ termPrint(["Player search failed: " + error]); return; }
+            const lines = [`GLOBAL PLAYERS: ${total}`];
+            players.forEach(p => lines.push(`${p.id}  LV ${WZ.safeInt(p.level,1)}  coins ${fmt(WZ.safeInt(p.coins))}  best ${fmt(WZ.safeInt(p.bestScore))}`));
+            termPrint(lines);
+        });
+        return ["Loading global player list..."];
     }
     return [`unknown command: ${cmd}  (type help)`];
 }
