@@ -360,7 +360,7 @@ const TERM_HELP = [
     "/maxupg              set every upgrade to level 10",
     "/power               open the secret admin power shop",
     "/stats               my level, coins and best score",
-    "/players             list all online registered players",
+    "/players             list all online registered players",\n    "/deletelevel1        permanently delete the 7 approved Level 1 alt accounts",
     "/ban <ID>            block an account from logging in on this device",
     "/unban <ID>          allow a banned account to log in again",
     "/login <ID>          switch to an account WITHOUT a password (dev only)",
@@ -437,6 +437,15 @@ function termRun(line){
     }
     if(cmd === "stats"){
         return [`${user.id}: level ${user.level}, coins ${fmt(user.coins)}, best score ${fmt(user.bestScore)}, kills ${fmt(user.kills || 0)}`];
+    }
+    if(cmd === "deletelevel1"){
+        if(!WZ.online || !WZ.online.deleteLevelOneAccounts) return ["Online account deletion is unavailable."];
+        WZ.toast("Deleting the 7 approved Level 1 accounts...", "good");
+        WZ.online.deleteLevelOneAccounts((error, deleted, total) => {
+            if(error){ termPrint(["Account deletion failed: " + error]); return; }
+            termPrint([`DELETED ACCOUNTS: ${total}`, ...(deleted.length ? deleted : ["No matching Level 1 accounts remained."])]);
+        });
+        return ["Deletion request sent. Waiting for server..."];
     }
     if(cmd === "players"){
         if(!WZ.online || !WZ.online.fetchAdminPlayers) return ["Online player directory is unavailable."];
