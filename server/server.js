@@ -533,6 +533,29 @@ async function onMessage(ws, raw) {
     );
     return send(ws, "ADMIN_PLAYERS", { players: result.rows, total: result.rowCount });
   }
+  // Permanently remove the explicitly approved Level 1 alt accounts from both account and leaderboard tables.
+  if (msg.type === "ADMIN_DELETE_LEVEL1") {
+    if (!pool) return send(ws, "ADMIN_DELETE_LEVEL1_ERROR", { message: "Player database is unavailable." });
+    const id = cleanId(msg.id), credential = String(msg.credential || "");
+    if (!ADMIN_ACCOUNT_IDS.has(id) || !/^[a-f0-9]{8,128}$/i.test(credential)) return send(ws, "ADMIN_DELETE_LEVEL1_ERROR", { message: "Admin authorization failed." });
+    const auth = await pool.query("SELECT credential_salt, credential_hash FROM global_players WHERE player_id=$1", [id]);
+    if (!auth.rowCount || !passwordMatches(credential, { salt:auth.rows[0].credential_salt, hash:auth.rows[0].credential_hash })) return send(ws, "ADMIN_DELETE_LEVEL1_ERROR", { message: "Admin account verification failed." });
+    const approvedIds = ["ANSH", "NAMAN", "NONONO", "NTIN", "NTING", "RAVI", "VIHAN"];
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const found = await client.query("SELECT player_id FROM global_players WHERE level=1 AND player_id = ANY($1::varchar[]) ORDER BY player_id", [approvedIds]);
+      const ids = found.rows.map(row => row.player_id);
+      if (ids.length) {
+        await client.query("DELETE FROM online_accounts WHERE player_id = ANY($1::varchar[])", [ids]);
+        await client.query("DELETE FROM global_players WHERE player_id = ANY($1::varchar[])", [ids]);
+        for (const accountId of ids) accounts.delete(accountId);
+      }
+      await client.query("COMMIT");
+      return send(ws, "ADMIN_DELETE_LEVEL1", { deleted: ids, total: ids.length });
+    } catch (err) { await client.query("ROLLBACK").catch(()=>{}); throw err; }
+    finally { client.release(); }
+  }
   // Public global leaderboard: read player records from PostgreSQL.
   if (msg.type === "GLOBAL_LEADERBOARD") {
     if (!pool) return send(ws, "GLOBAL_SYNC_ERROR", { message: "Leaderboard database is not connected yet." });
