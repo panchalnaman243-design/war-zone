@@ -34,6 +34,11 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -47,8 +52,10 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/
-          cp -R css js assets icons www/
-          cp manifest.webmanifest www/
+          for folder in css js assets icons; do
+            if [ -d "$folder" ]; then cp -R "$folder" www/; fi
+          done
+          if [ -f manifest.webmanifest ]; then cp manifest.webmanifest www/; fi
 
       - name: Create Android project
         run: npx cap add android
