@@ -651,7 +651,7 @@ ui.boot = async function(){
 
     // load art with progress
     await WZ.assets.load(p => { $("loadFill").style.width = Math.round(p * 100) + "%"; });
-    WZ.zombie.bakeAll();
+    // Zombie animation frames are generated lazily when first needed.
     $("loading").classList.add("hidden");
 
     // resume session
