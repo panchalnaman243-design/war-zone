@@ -125,6 +125,7 @@ WZ.SKINS = {
     smg_graffiti:  { weapon: "smg",     name: "GRAFFITI",       price: 1250,  rarity: "legendary" },
 
     shotgun_std:   { weapon: "shotgun", name: "FACETED STEEL",  price: 0,     rarity: "common" },
+    shotgun_kitsune:{ weapon: "shotgun", name: "KITSUNE",         price: 1800,  rarity: "legendary" },
 
     sniper_std:    { weapon: "sniper",  name: "STANDARD",       price: 0,     rarity: "common" },
     sniper_azure:  { weapon: "sniper",  name: "AZURE",          price: 1500,  rarity: "legendary" },
