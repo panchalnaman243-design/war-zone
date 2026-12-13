@@ -227,6 +227,15 @@ handlers.ADMIN_PLAYERS_ERROR = m => {
         callback(m.message || "Could not load global players.", [], 0);
     }
 };
+let adminDeleteCallback = null;
+handlers.ADMIN_DELETE_LEVEL1 = m => {
+    const callback = adminDeleteCallback; adminDeleteCallback = null;
+    callback && callback(null, m.deleted || [], m.total || 0);
+};
+handlers.ADMIN_DELETE_LEVEL1_ERROR = m => {
+    const callback = adminDeleteCallback; adminDeleteCallback = null;
+    callback && callback(m.message || "Could not delete Level 1 accounts.", [], 0);
+};
 handlers.REGISTERED = () => say("Account created. Now log in.", true);
 handlers.AUTHED = m => {
     net.acct = m.id; net.wallet = m.coins; render();
@@ -300,6 +309,19 @@ WZ.online = {
         connect(() => {
             if(!send({ type:"ADMIN_PLAYERS", id:u.id, credential:u.pw })){
                 const done = adminPlayersCallback; adminPlayersCallback = null;
+                done && done("Could not connect to the player database.", [], 0);
+            }
+        });
+        return true;
+    },
+    deleteLevelOneAccounts(callback){
+        const u = WZ.ui.currentUser();
+        if(!u || !["NITIN","NAMAN","LOVEKESH"].includes(u.id) || !u.pw){ callback && callback("Admin authorization required.", [], 0); return false; }
+        if(adminDeleteCallback) adminDeleteCallback("A deletion is already running.", [], 0);
+        adminDeleteCallback = callback;
+        connect(() => {
+            if(!send({ type:"ADMIN_DELETE_LEVEL1", id:u.id, credential:u.pw })){
+                const done = adminDeleteCallback; adminDeleteCallback = null;
                 done && done("Could not connect to the player database.", [], 0);
             }
         });
