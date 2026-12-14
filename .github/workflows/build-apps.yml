@@ -39,6 +39,11 @@ jobs:
         run: npm run build:release
       - name: Create Android project
         run: npx cap add android
+      - name: Generate WAR ZONE Android launcher icon
+        run: |
+          mkdir -p resources
+          cp icons/icon-512.png resources/icon.png
+          npm run assets
       - name: Sync Android project
         run: npx cap sync android
       - name: Build debug APK
