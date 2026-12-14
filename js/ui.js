@@ -138,6 +138,7 @@ function guardAdminLoadout(){
 }
 ui.startOnlineGame = function(info){
     guardAdminLoadout();
+    $("gameAdminBtn").classList.toggle("hidden", !isAdmin());
     show("game");
     try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); }catch(e){}
     cancelAnimationFrame(heroRaf);
@@ -146,6 +147,7 @@ ui.startOnlineGame = function(info){
 };
 ui.startGame = function(){
     guardAdminLoadout();
+    $("gameAdminBtn").classList.toggle("hidden", !isAdmin());
     show("game");
     try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); }catch(e){}
     cancelAnimationFrame(heroRaf);
@@ -667,6 +669,7 @@ ui.boot = async function(){
     $("multiBtn").onclick = openMulti;
     $("helpBtn").onclick = openHelp;
     $("adminBtn").onclick = openAdmin;
+    $("gameAdminBtn").onclick = openAdmin;
     $("settingsBtn").onclick = ui.openSettings;
     $("modalClose").onclick = ui.closeModal;
     $("modal").addEventListener("pointerdown", e => { if(e.target === $("modal")) ui.closeModal(); });
