@@ -303,3 +303,100 @@ html.fxBlur .screen{filter:blur(5px)}
 .rankPanel{margin:8px 0 12px;padding:9px 10px;border:1px solid rgba(39,227,139,.35);border-radius:9px;background:linear-gradient(110deg,rgba(39,227,139,.12),rgba(18,185,108,.04));display:flex;flex-direction:column;gap:3px}.rankPanel b{font-size:12px;letter-spacing:1.2px;color:#27e38b}.rankPanel span{font-size:10px;color:var(--muted)}
 
 .gameAdminBtn{position:absolute;left:calc(var(--sal) + 12px);top:calc(var(--sat) + 58px);z-index:8;pointer-events:auto;padding:7px 11px;border:1px solid var(--gold);border-radius:8px;background:rgba(30,20,5,.88);color:var(--gold);font-size:10px;font-weight:900;letter-spacing:1px}
+
+
+/* ---------- CHRISTMAS CHAOS: 3D-style winter lobby environment ---------- */
+.christmasStage{isolation:isolate;overflow:hidden;border:1px solid rgba(179,225,255,.22);border-radius:18px;
+    background:#071522;perspective:900px;box-shadow:0 22px 55px rgba(0,0,0,.48),inset 0 0 45px rgba(96,177,255,.12)}
+.xmas3d-scene{position:absolute;inset:0;overflow:hidden;transform-style:preserve-3d;
+    background:linear-gradient(180deg,#061426 0%,#102c48 48%,#8bbbd0 100%);pointer-events:none}
+.xmas-sky{position:absolute;inset:0;background:
+    radial-gradient(circle at 78% 18%,rgba(255,255,225,.95) 0 2px,rgba(255,238,180,.16) 3px,transparent 36px),
+    radial-gradient(ellipse at 50% 65%,rgba(111,190,225,.25),transparent 55%),
+    linear-gradient(180deg,#061226 0%,#123451 58%,#a9d9e8 100%)}
+.xmas-moon{position:absolute;width:68px;height:68px;right:19%;top:11%;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff 0,#e9f8ff 45%,#9dcde5 100%);
+    box-shadow:0 0 28px rgba(190,233,255,.5),0 0 85px rgba(137,208,255,.25)}
+.xmas-mountains{position:absolute;left:-8%;right:-8%;bottom:23%;height:48%;
+    background:linear-gradient(145deg,transparent 0 15%,#d5eff8 15.2% 17%,#426c89 17.2% 100%);
+    clip-path:polygon(0 72%,13% 24%,22% 55%,38% 5%,53% 58%,67% 20%,81% 62%,91% 31%,100% 72%,100% 100%,0 100%);
+    opacity:.88;filter:drop-shadow(0 8px 8px rgba(0,0,0,.2))}
+.xmas-pine{position:absolute;bottom:27%;width:0;height:0;border-left:clamp(35px,6vw,78px) solid transparent;
+    border-right:clamp(35px,6vw,78px) solid transparent;border-bottom:clamp(100px,19vw,230px) solid #102f35;
+    filter:drop-shadow(12px 12px 0 rgba(2,12,19,.25));transform:rotateY(-13deg)}
+.xmas-pine:before,.xmas-pine:after{content:"";position:absolute;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:clamp(28px,5vw,64px) solid transparent;border-right:clamp(28px,5vw,64px) solid transparent}
+.xmas-pine:before{top:34px;border-bottom:clamp(80px,14vw,165px) solid #17434a}
+.xmas-pine:after{top:75px;border-bottom:clamp(65px,11vw,130px) solid #20545a}
+.pine-left{left:5%;transform:scale(.75) rotateY(15deg);transform-origin:bottom}
+.pine-right{right:3%;transform:scale(.9) rotateY(-18deg);transform-origin:bottom}
+.xmas-cabin{position:absolute;right:12%;bottom:29%;width:clamp(70px,12vw,145px);height:clamp(48px,8vw,92px);
+    background:linear-gradient(90deg,#452b24,#79503a 52%,#2c2021);border:2px solid #2a2021;
+    box-shadow:12px 12px 0 rgba(0,0,0,.2);transform:perspective(350px) rotateY(-13deg);z-index:2}
+.xmas-cabin:before{content:"";position:absolute;left:-10%;top:-48%;width:120%;height:55%;
+    background:linear-gradient(135deg,#e8f8ff 0 12%,#743b31 13% 80%,#321f20 81%);
+    clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 5px 2px rgba(0,0,0,.35))}
+.xmas-cabin i{position:absolute;left:15%;top:25%;width:22%;height:28%;background:#ffd98a;box-shadow:0 0 15px #ffc76b}
+.xmas-cabin b{position:absolute;right:15%;top:25%;width:22%;height:28%;background:#ffd98a;box-shadow:0 0 15px #ffc76b}
+.xmas-tree{position:absolute;left:12%;bottom:25%;width:clamp(95px,15vw,180px);height:clamp(190px,30vw,330px);z-index:4;
+    filter:drop-shadow(14px 13px 8px rgba(0,0,0,.35));transform:perspective(500px) rotateY(-9deg)}
+.tree-layer{position:absolute;left:50%;width:0;height:0;transform:translateX(-50%);
+    border-left:clamp(48px,7.5vw,90px) solid transparent;border-right:clamp(48px,7.5vw,90px) solid transparent}
+.layer-one{top:18%;border-bottom:clamp(78px,12vw,132px) solid #28705a}
+.layer-two{top:34%;border-left-width:clamp(58px,9vw,108px);border-right-width:clamp(58px,9vw,108px);border-bottom:clamp(95px,15vw,160px) solid #185440}
+.layer-three{top:52%;border-left-width:clamp(70px,10vw,125px);border-right-width:clamp(70px,10vw,125px);border-bottom:clamp(100px,16vw,175px) solid #103d35}
+.tree-trunk{position:absolute;left:44%;bottom:0;width:12%;height:23%;background:linear-gradient(90deg,#4a2b1d,#9b6340,#3c241c);box-shadow:8px 4px 8px #071018}
+.tree-star{position:absolute;left:44%;top:1%;color:#ffe58b;font-size:clamp(20px,3vw,34px);font-style:normal;
+    text-shadow:0 0 8px #ffe58b,0 0 22px #ffbf48;z-index:2}
+.tree-lights{position:absolute;left:22%;top:30%;width:56%;height:49%;border-radius:50%;
+    background:radial-gradient(circle at 22% 18%,#ffe98c 0 2px,transparent 4px),
+    radial-gradient(circle at 75% 29%,#ff5b65 0 3px,transparent 5px),
+    radial-gradient(circle at 43% 48%,#7feaff 0 3px,transparent 5px),
+    radial-gradient(circle at 83% 67%,#ffe98c 0 3px,transparent 5px),
+    radial-gradient(circle at 20% 76%,#ff687c 0 3px,transparent 5px),
+    radial-gradient(circle at 57% 86%,#8af4d0 0 3px,transparent 5px);
+    filter:drop-shadow(0 0 5px #ffe58b)}
+.xmas-ground{position:absolute;left:-20%;right:-20%;bottom:-39%;height:72%;border-radius:50% 50% 0 0;
+    background:radial-gradient(ellipse at 50% 8%,#f5fdff 0,#d5edf6 35%,#8db5c8 74%,#35576b 100%);
+    transform:rotateX(58deg) scale(1.12);transform-origin:center top;box-shadow:0 -16px 35px rgba(220,248,255,.2)}
+.xmas-present{position:absolute;bottom:14%;width:clamp(30px,5vw,58px);height:clamp(25px,4vw,45px);z-index:5;
+    background:linear-gradient(135deg,#c72f45,#761d36);border:1px solid #ff9c9c;
+    box-shadow:9px 10px 0 rgba(24,42,52,.3),inset -7px -5px 0 rgba(0,0,0,.15);transform:skewY(-5deg)}
+.xmas-present:before{content:"";position:absolute;left:43%;top:0;width:15%;height:100%;background:#f8d66b}
+.xmas-present:after{content:"";position:absolute;left:0;top:40%;width:100%;height:15%;background:#f8d66b}
+.xmas-present i{position:absolute;left:36%;top:-22%;width:28%;height:25%;border:3px solid #f8d66b;border-radius:50%}
+.present-one{left:24%;bottom:12%}.present-two{left:34%;bottom:9%;transform:scale(.72) skewY(5deg);background:linear-gradient(135deg,#1c7c73,#10413f)}
+.present-three{right:24%;bottom:10%;transform:scale(.82) skewY(-7deg);background:linear-gradient(135deg,#315eb0,#172d65)}
+.xmas-event-sign{position:absolute;right:3%;top:5%;z-index:7;text-align:right;padding:9px 13px;
+    border:1px solid rgba(194,233,255,.45);border-radius:10px;
+    background:linear-gradient(135deg,rgba(5,18,34,.88),rgba(14,51,69,.72));
+    box-shadow:0 8px 22px rgba(0,0,0,.3),inset 0 0 18px rgba(130,220,255,.1);transform:perspective(500px) rotateY(-7deg)}
+.xmas-event-sign span,.xmas-event-sign small{display:block;font-size:clamp(7px,1vw,10px);letter-spacing:2px;color:#b8dced}
+.xmas-event-sign b{display:block;font-size:clamp(11px,1.8vw,20px);letter-spacing:1px;color:#fff;text-shadow:0 0 12px #65caff}
+.xmas-event-sign small{color:#ffe28c;margin-top:3px}
+.xmas-snow{position:absolute;inset:-20%;z-index:8;opacity:.7;pointer-events:none;
+    background-image:radial-gradient(2px 2px at 15% 20%,#fff 99%,transparent),
+    radial-gradient(2px 2px at 55% 12%,#fff 99%,transparent),
+    radial-gradient(3px 3px at 82% 36%,#fff 99%,transparent),
+    radial-gradient(2px 2px at 35% 70%,#fff 99%,transparent),
+    radial-gradient(3px 3px at 70% 82%,#fff 99%,transparent),
+    radial-gradient(2px 2px at 92% 62%,#fff 99%,transparent);
+    background-size:180px 150px;animation:xmasSnowfall 12s linear infinite}
+@keyframes xmasSnowfall{from{transform:translate3d(-2%, -3%,0)}to{transform:translate3d(5%, 12%,0)}}
+#heroCanvas{position:relative;z-index:5;filter:drop-shadow(0 14px 12px rgba(0,0,0,.55))}
+.heroInfo{z-index:9;text-shadow:0 3px 12px #00101c}
+.xmas-event-sign{max-width:55%}
+@media (max-width:900px){
+    .xmas-tree{left:4%;transform:scale(.78) perspective(500px) rotateY(-9deg);transform-origin:bottom left}
+    .xmas-cabin{right:7%;transform:scale(.8) perspective(350px) rotateY(-13deg);transform-origin:bottom right}
+    .xmas-event-sign{right:2%;top:3%;padding:6px 8px}
+    .xmas-present{bottom:9%}
+}
+@media (max-height:520px){
+    .xmas-tree{height:190px;width:110px}
+    .xmas-pine{bottom:25%;border-bottom-width:130px}
+    .xmas-moon{width:42px;height:42px}
+    .xmas-event-sign{padding:4px 7px}
+    .xmas-present{bottom:7%}
+}
+@media (prefers-reduced-motion:reduce){.xmas-snow{animation:none}}
