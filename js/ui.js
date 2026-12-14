@@ -95,6 +95,8 @@ ui.showHome = function(){
 function updateHome(){
     const u = user;
     $("coinsView").textContent = fmt(u.coins);
+    document.body.classList.toggle("xmasLobby", !!(WZ.isEventActive && WZ.isEventActive()));
+    const eventsButton = $("eventsBtn"); if(eventsButton) eventsButton.classList.toggle("hidden", !(WZ.isEventActive && WZ.isEventActive()));
     $("levelView").textContent = u.level;
     $("playerNameView").textContent = u.id;
     const tt = WZ.TITLES.find(t => t.id === u.title);
@@ -289,6 +291,16 @@ function commit(){ ui.levelCheck(); ui.saveUser(); openShop(); }
    MISSIONS / DAILY / GIFT
 --------------------------------------------------------- */
 function missionProgress(m){ return m.type === "wave" ? Math.min(user.wave, m.goal) : Math.min(user.missionProgress, m.goal); }
+function eventProgress(m){ return WZ.safeInt(user[m.type]); }
+function openEvents(){
+    if(!WZ.isEventActive()) return WZ.toast("Christmas event is not active.", "bad");
+    const rows = WZ.EVENT_MISSIONS.map(m => {
+        const progress = Math.min(eventProgress(m), m.goal), claimed = user.eventClaimed.includes(m.id), done = progress >= m.goal;
+        const action = claimed ? `<button class="disabledBtn">CLAIMED</button>` : done ? `<button class="primary" data-act="claimEvent" data-arg="${m.id}">CLAIM ${m.reward} CANDY</button>` : `<button class="disabledBtn">${progress} / ${m.goal}</button>`;
+        return `<div class="infoCard"><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><div class="progress"><i style="width:${Math.min(100, progress/m.goal*100)}%"></i></div>${action}</div>`;
+    }).join("");
+    openModal("🎄 CHRISTMAS CHAOS", `<div class="infoCard"><h3>EVENT LIVE · ${WZ.EVENT.dates}</h3><p>🍬 Candy cones: <b>${fmt(user.candy || 0)}</b></p><p class="tiny muted">Complete missions to earn event candy.</p></div>${rows}`, true);
+}
 function openMissions(){
     const m = WZ.MISSIONS[user.missionIndex % WZ.MISSIONS.length], p = missionProgress(m), done = p >= m.goal;
     openModal("MISSIONS", `<div class="infoCard"><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p>
@@ -566,6 +578,13 @@ const A = {
     mapSelect: id => { if(user.unlockedMaps.includes(id)){ user.currentMap = id; ui.saveUser(); openMaps(); } },
     mapBuy: id => { const m = WZ.MAPS[id]; if(m && !user.unlockedMaps.includes(id) && spend(m.price)){ user.unlockedMaps.push(id); user.currentMap = id; WZ.toast(m.name + " unlocked!", "good"); ui.saveUser(); openMaps(); } },
     mapPlay: () => { ui.closeModal(); ui.startGame(); },
+    claimEvent: id => {
+        if(!WZ.isEventActive()) return WZ.toast("Christmas event has ended.", "bad");
+        const m = WZ.EVENT_MISSIONS.find(x => x.id === id);
+        if(!m || user.eventClaimed.includes(id) || eventProgress(m) < m.goal) return;
+        user.candy = WZ.safeInt(user.candy) + m.reward; user.eventClaimed.push(id);
+        ui.saveUser(); updateHome(); openEvents(); WZ.toast("+" + m.reward + " candy cones!", "good");
+    },
     titleEquip: id => { if(user.titles.includes(id)){ user.title = id; ui.saveUser(); updateHome(); openTitles(); } },
     charBuy: id => { const c = WZ.CHARACTERS[id]; if(spend(c.price)){ user.ownedCharacters.push(id); user.character = id; user.xp += 10; WZ.toast(c.name + " unlocked!", "good"); commit(); } },
     charEquip: id => {
@@ -662,6 +681,7 @@ ui.boot = async function(){
     $("shopBtn").onclick = () => openShop();
     $("missionsBtn").onclick = openMissions;
     $("mapsBtn").onclick = openMaps;
+    $("eventsBtn").onclick = openEvents;
     $("titleView").onclick = openTitles;
     $("rewardBtn").onclick = openReward;
     $("redeemBtn").onclick = openRedeem;

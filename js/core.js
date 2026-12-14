@@ -60,6 +60,7 @@ WZ.normalizeUser = function(u){
     u.upgrades = u.upgrades && typeof u.upgrades === "object" ? u.upgrades : {};
     u.adminPowerUnlocked = !!u.adminPowerUnlocked;
     u.missionIndex = WZ.safeInt(u.missionIndex); u.missionProgress = WZ.safeInt(u.missionProgress);
+    u.candy = WZ.safeInt(u.candy); u.eventClaimed = Array.isArray(u.eventClaimed) ? u.eventClaimed.filter(x => typeof x === "string") : [];
     u.puzzlesSolved = WZ.safeInt(u.puzzlesSolved); u.bossKills = WZ.safeInt(u.bossKills);
     u.titles = Array.isArray(u.titles) ? u.titles.filter(t => WZ.TITLES.some(x => x.id === t)) : [];
     u.title = u.titles.includes(u.title) ? u.title : null;

@@ -207,6 +207,15 @@ WZ.MAPS = {
 };
 WZ.MAP_ORDER = ["city", "desert", "graveyard", "factory"];
 
+WZ.EVENT = { name: "CHRISTMAS CHAOS", start: "2026-12-14T00:00:00+05:30", end: "2026-12-26T00:00:00+05:30", dates: "14–25 DEC 2026" };
+WZ.isEventActive = () => { const now = Date.now(); return now >= Date.parse(WZ.EVENT.start) && now < Date.parse(WZ.EVENT.end); };
+WZ.EVENT_MISSIONS = [
+ { id: "kills50", name: "SNOW CLEANER", desc: "Get 50 total zombie kills.", type: "kills", goal: 50, reward: 8 },
+ { id: "wave10", name: "FROST SURVIVOR", desc: "Reach wave 10.", type: "wave", goal: 10, reward: 10 },
+ { id: "boss3", name: "BOSS BREAKER", desc: "Defeat 3 bosses.", type: "bossKills", goal: 3, reward: 15 },
+ { id: "kills200", name: "CHAOS LEGEND", desc: "Get 200 total zombie kills.", type: "kills", goal: 200, reward: 25 }
+];
+
 /* ---------------------------------------------------------
    TITLES. Earned automatically from progression. `need` is
    checked against the player's saved stats (see WZ.checkTitles).
