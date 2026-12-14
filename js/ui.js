@@ -26,7 +26,8 @@ ui.saveUser = function(u){
 };
 ui.levelCheck = function(u){
     u = u || user;
-    while(u.xp >= u.level * 100){ u.xp -= u.level * 100; u.level++; }
+    while(u.level < 500 && u.xp >= u.level * 100){ u.xp -= u.level * 100; u.level++; }
+    if(u.level >= 500){ u.level = 500; u.xp = 0; }
 };
 ui.currentUser = () => user;
 ui.refreshRank = () => { if(user) updateHome(); };
@@ -365,6 +366,7 @@ ui.openSettings = function(){
 const TERM_HELP = [
     "/help                show this list",
     "/coins <n>           add n coins to my account (1 - 1000000)",
+    "/level <1-500>       set my player level (maximum 500)",
     "/give <ID> <n>       send n coins to another local player",
     "/unlock              unlock every character, gun and skin",
     "/maxupg              set every upgrade to level 10",
@@ -420,6 +422,14 @@ function termRun(line){
         const on = args[0] === "off" ? false : args[0] === "on" ? true : !WZ.cheats.god;
         WZ.cheats.god = on;
         return [`god mode ${on ? "on (offline games only)" : "off"}`];
+    }
+    if(cmd === "level"){
+        const n = WZ.safeInt(args[0], -1);
+        if(n < 1 || n > 500) return ["usage: /level <1-500>"];
+        user.level = n;
+        user.xp = 0;
+        ui.saveUser(); updateHome();
+        return [`LEVEL SET: ${n}/500. XP progress reset for this level.`];
     }
     if(cmd === "coins"){
         const n = WZ.safeInt(args[0], -1);
