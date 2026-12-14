@@ -525,7 +525,7 @@ function openAdmin(){
     }
     if(!adminUnlocked) return openAdminGate();
     const users = Object.values(WZ.store.getUsers());
-    openModal("ADMIN (DEV BUILD)", `<div class="infoCard"><h3>MY ACCOUNT</h3><div class="row" style="flex-wrap:wrap">
+    openModal("ADMIN (DEV BUILD)", `<div class="infoCard"><h3>LIVE GAME CONTROLS</h3><p class="tiny muted">Offline matches only. These controls do not affect online games.</p><div class="row" style="flex-wrap:wrap"><button data-act="adminGame" data-arg="killAll">KILL ALL ZOMBIES</button><button data-act="adminGame" data-arg="spawn:normal">SPAWN NORMAL</button><button data-act="adminGame" data-arg="spawn:runner">SPAWN RUNNER</button><button data-act="adminGame" data-arg="spawn:toxic">SPAWN TOXIC</button><button data-act="adminGame" data-arg="spawn:brute">SPAWN BRUTE</button><button data-act="adminGame" data-arg="spawn:boss">SPAWN BOSS</button><button data-act="adminGame" data-arg="heal">RESTORE HEALTH</button><button data-act="adminGame" data-arg="god">GOD MODE ON/OFF</button></div></div><div class="infoCard"><h3>MY ACCOUNT</h3><div class="row" style="flex-wrap:wrap">
         <button data-act="adm" data-arg="coins1k">+1,000 🪙</button><button data-act="adm" data-arg="coins100k">+100,000 🪙</button>
         <button data-act="adm" data-arg="unlock">UNLOCK ALL</button><button data-act="adm" data-arg="upg">MAX UPGRADES</button>
         <button class="danger" data-act="adm" data-arg="reset">RESET</button></div></div>
@@ -629,6 +629,12 @@ const A = {
             return;
         }
         adminUnlocked = true; openAdmin();
+    },
+    adminGame: v => {
+        if(!isAdmin() || !adminUnlocked) return;
+        const parts=String(v||'').split(':');
+        const result=WZ.game.adminAction(parts[0],parts[1]);
+        WZ.toast(result.message,result.ok?'good':'bad');
     },
     adm: v => {
         if(!isAdmin() || !adminUnlocked) return;

@@ -301,3 +301,5 @@ html.fxBlur .screen{filter:blur(5px)}
 
 /* WAR ZONE ranked progression */
 .rankPanel{margin:8px 0 12px;padding:9px 10px;border:1px solid rgba(39,227,139,.35);border-radius:9px;background:linear-gradient(110deg,rgba(39,227,139,.12),rgba(18,185,108,.04));display:flex;flex-direction:column;gap:3px}.rankPanel b{font-size:12px;letter-spacing:1.2px;color:#27e38b}.rankPanel span{font-size:10px;color:var(--muted)}
+
+.gameAdminBtn{position:absolute;left:calc(var(--sal) + 12px);top:calc(var(--sat) + 58px);z-index:8;pointer-events:auto;padding:7px 11px;border:1px solid var(--gold);border-radius:8px;background:rgba(30,20,5,.88);color:var(--gold);font-size:10px;font-weight:900;letter-spacing:1px}

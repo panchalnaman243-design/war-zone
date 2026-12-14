@@ -1444,6 +1444,21 @@ function drawRemote(r){
    PUBLIC API
 --------------------------------------------------------- */
 WZ.game = {
+    adminAction(action, value){
+        if(!G || !running || G.online) return {ok:false, message:'Admin gameplay controls work in offline matches only.'};
+        if(action === 'killAll'){ let count=0; G.zombies.forEach(z=>{if(!z.dying){killZombie(z,0);count++;}}); return {ok:true,message:'Cleared '+count+' zombies.'}; }
+        if(action === 'spawn'){
+            const type=['normal','runner','toxic','brute','boss'].includes(value)?value:'normal';
+            if(G.zombies.filter(z=>!z.dying).length>=CFG.MAX_ZOMBIES) return {ok:false,message:'Zombie limit reached.'};
+            const st=ZSTAT[type], hp=(type==='boss'?500+G.wave*60:(35+G.wave*9)*st.hp)*(G.rankMode?2:1);
+            const variants=WZ.ZOMBIE_TYPES[type].shirts.length;
+            G.zombies.push({type,variant:(Math.random()*variants)|0,bulk:st.bulk,x:-70*S,y:rand(H*.34,H-20),hp,maxhp:hp,h:charH*st.size,dmg:st.dmg,speed:Math.min(2.4,1+G.wave*.045)*st.sp,anim:Math.random()*8,hit:0,stagger:0,kx:0,atk:0,atkCd:0,face:1,dying:false,dt:0,wob:rand(0,6)});
+            return {ok:true,message:type.toUpperCase()+' spawned.'};
+        }
+        if(action==='heal'){G.hp=G.maxHp;return {ok:true,message:'Player health restored.'};}
+        if(action==='god'){WZ.cheats.god=!WZ.cheats.god;return {ok:true,message:'God mode '+(WZ.cheats.god?'ON':'OFF')+'.'};}
+        return {ok:false,message:'Unknown admin action.'};
+    },
     start, pause, resume, quit,
     startOnline(user, info){ start(user, info); },
     onNet, onMatchOver, onDuelRound, onDuelOver,
