@@ -15,7 +15,7 @@
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios",
     "server": "node server/server.js",
-    "pc:build": "npm run build:release && electron-builder --win nsis --x64"
+    "pc:build": "npm run build:release && electron-builder --win nsis --x64 --publish never"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
