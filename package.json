@@ -8,7 +8,7 @@
     "art": "python scripts/process_art.py",
     "build": "node scripts/build.js dev",
     "build:release": "node scripts/build.js release",
-    "assets": "capacitor-assets generate --assetPath resources --iconBackgroundColor #04090c --splashBackgroundColor #04090c",
+    "assets": "capacitor-assets generate --assetPath resources --iconBackgroundColor=#04090c --splashBackgroundColor=#04090c",
     "cap:add:android": "cap add android",
     "cap:add:ios": "cap add ios",
     "sync": "npm run build:release && cap sync",
