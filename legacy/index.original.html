@@ -1,0 +1,5324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>WAR ZONE</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+:root{
+    --bg:#061018;
+    --panel:#0b1720;
+    --panel2:#101f2a;
+    --line:#1c3b47;
+    --green:#27e38b;
+    --green2:#12b96c;
+    --cyan:#25d9ff;
+    --yellow:#ffd447;
+    --red:#ff4d5f;
+    --text:#eaf8ff;
+    --muted:#7d9aa7;
+    --shadow:0 20px 60px rgba(0,0,0,.45);
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#050c12;
+    color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+button,
+input{
+    font:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+.hidden{
+    display:none!important;
+}
+
+/* =========================
+   AUTH
+========================= */
+
+#auth{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+        radial-gradient(circle at 50% 20%,rgba(39,227,139,.12),transparent 35%),
+        linear-gradient(135deg,#03080d,#08151d 50%,#03070b);
+    z-index:9999;
+}
+
+.authGrid{
+    position:absolute;
+    inset:0;
+    opacity:.12;
+    background-image:
+        linear-gradient(#42d6c5 1px,transparent 1px),
+        linear-gradient(90deg,#42d6c5 1px,transparent 1px);
+    background-size:50px 50px;
+}
+
+.authBox{
+    width:min(430px,92vw);
+    position:relative;
+    padding:35px;
+    border:1px solid #23404c;
+    border-radius:22px;
+    background:rgba(8,19,27,.95);
+    box-shadow:var(--shadow);
+}
+
+.logo{
+    text-align:center;
+    font-size:48px;
+    font-weight:1000;
+    letter-spacing:5px;
+    color:white;
+}
+
+.logo span{
+    color:var(--green);
+}
+
+.authSub{
+    text-align:center;
+    color:var(--muted);
+    margin:8px 0 28px;
+    letter-spacing:3px;
+    font-size:12px;
+}
+
+.authTabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+}
+
+.authTabs button{
+    flex:1;
+    border:1px solid var(--line);
+    background:#0a151d;
+    color:#8ca6b2;
+    padding:12px;
+    border-radius:10px;
+    font-weight:800;
+}
+
+.authTabs button.active{
+    color:#04100a;
+    background:var(--green);
+}
+
+.field{
+    margin-bottom:14px;
+}
+
+.field label{
+    display:block;
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:#78939f;
+    margin-bottom:7px;
+}
+
+.field input{
+    width:100%;
+    border:1px solid #264451;
+    background:#061018;
+    color:white;
+    padding:13px;
+    border-radius:10px;
+    outline:none;
+}
+
+.field input:focus{
+    border-color:var(--green);
+}
+
+.primary{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:11px;
+    background:linear-gradient(135deg,#27e38b,#0cb96b);
+    color:#03120b;
+    font-weight:1000;
+    letter-spacing:1px;
+}
+
+.authMsg{
+    min-height:20px;
+    text-align:center;
+    margin-top:12px;
+    color:#ff7180;
+    font-size:13px;
+}
+
+.smallNote{
+    text-align:center;
+    margin-top:15px;
+    color:#526d78;
+    font-size:11px;
+}
+
+/* =========================
+   APP
+========================= */
+
+#app{
+    width:100%;
+    height:100%;
+}
+
+.screen{
+    width:100%;
+    height:100%;
+}
+
+/* =========================
+   HOME
+========================= */
+
+#home{
+    position:relative;
+    overflow:hidden;
+    background:
+        radial-gradient(circle at 50% 35%,rgba(23,104,89,.17),transparent 35%),
+        linear-gradient(135deg,#051019,#07131c 55%,#040b10);
+}
+
+#home:before{
+    content:"";
+    position:absolute;
+    inset:0;
+    opacity:.09;
+    background-image:
+        linear-gradient(#31d2bb 1px,transparent 1px),
+        linear-gradient(90deg,#31d2bb 1px,transparent 1px);
+    background-size:52px 52px;
+}
+
+.topbar{
+    height:72px;
+    position:relative;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 25px;
+    border-bottom:1px solid rgba(65,130,140,.15);
+    background:rgba(3,11,16,.72);
+    backdrop-filter:blur(12px);
+}
+
+.brand{
+    font-weight:1000;
+    font-size:23px;
+    letter-spacing:3px;
+}
+
+.brand span{
+    color:var(--green);
+}
+
+.profile{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.avatar{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#273b4b,#0d202a);
+    border:2px solid var(--green);
+    display:grid;
+    place-items:center;
+    font-weight:1000;
+}
+
+.profileName{
+    font-size:13px;
+    font-weight:900;
+}
+
+.profileLevel{
+    font-size:10px;
+    color:#71909b;
+    margin-top:2px;
+}
+
+.menuBtn{
+    width:43px;
+    height:43px;
+    margin-left:15px;
+    border:1px solid #24414c;
+    background:#09151d;
+    color:white;
+    border-radius:10px;
+    font-size:22px;
+}
+
+/* menu */
+.menuPanel{
+    position:absolute;
+    top:65px;
+    right:20px;
+    width:220px;
+    z-index:30;
+    padding:10px;
+    border:1px solid #25434e;
+    border-radius:15px;
+    background:#08141c;
+    box-shadow:var(--shadow);
+}
+
+.menuPanel button{
+    width:100%;
+    padding:12px;
+    text-align:left;
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:#c5d8df;
+    margin-bottom:3px;
+}
+
+.menuPanel button:hover{
+    background:#10242e;
+    color:white;
+}
+
+.adminMenu{
+    color:#ffd447!important;
+}
+
+/* home grid */
+
+.homeGrid{
+    height:calc(100% - 72px);
+    position:relative;
+    z-index:2;
+    display:grid;
+    grid-template-columns:260px 1fr 280px;
+    gap:22px;
+    padding:22px;
+}
+
+.sideCol{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.card{
+    border:1px solid #1c3945;
+    border-radius:17px;
+    background:rgba(8,20,28,.86);
+    box-shadow:0 12px 35px rgba(0,0,0,.2);
+}
+
+.resourceCard{
+    padding:18px;
+}
+
+.statLabel{
+    font-size:10px;
+    color:#698793;
+    letter-spacing:2px;
+    font-weight:800;
+}
+
+.statValue{
+    font-size:28px;
+    font-weight:1000;
+    margin-top:4px;
+}
+
+.xpBar{
+    height:7px;
+    margin-top:12px;
+    border-radius:20px;
+    background:#12242c;
+    overflow:hidden;
+}
+
+.xpFill{
+    height:100%;
+    width:38%;
+    background:linear-gradient(90deg,var(--cyan),var(--green));
+}
+
+.coin{
+    color:#ffd447;
+}
+
+.promo{
+    padding:18px;
+    min-height:155px;
+    background:
+        radial-gradient(circle at 80% 20%,rgba(39,227,139,.2),transparent 40%),
+        #0b1b23;
+}
+
+.promoTitle{
+    font-weight:1000;
+    font-size:17px;
+}
+
+.promoText{
+    color:#77939e;
+    font-size:11px;
+    line-height:1.5;
+    margin-top:8px;
+}
+
+.hero{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-width:0;
+}
+
+.heroTitle{
+    font-size:clamp(55px,8vw,115px);
+    font-weight:1000;
+    letter-spacing:-5px;
+    line-height:.9;
+    text-shadow:0 12px 40px rgba(0,0,0,.45);
+}
+
+.heroTitle span{
+    color:var(--green);
+}
+
+.heroSub{
+    color:#77949f;
+    letter-spacing:7px;
+    margin-top:15px;
+    font-size:11px;
+}
+
+.highScore{
+    margin-top:30px;
+    color:#91aab4;
+    letter-spacing:2px;
+    font-size:13px;
+}
+
+.highScore strong{
+    color:white;
+    font-size:27px;
+    margin-left:7px;
+}
+
+.playBtn{
+    margin-top:20px;
+    width:min(310px,80%);
+    padding:19px;
+    border:0;
+    border-radius:15px;
+    background:linear-gradient(135deg,#35ed97,#0bb96c);
+    color:#02140c;
+    font-weight:1000;
+    font-size:20px;
+    letter-spacing:2px;
+    box-shadow:0 15px 45px rgba(20,220,130,.2);
+}
+
+.homeNav{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    width:min(620px,95%);
+    margin-top:28px;
+}
+
+.homeNav button{
+    padding:13px 8px;
+    border-radius:10px;
+    border:1px solid #203d49;
+    background:#09161e;
+    color:#b5cbd3;
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.homeNav button:hover{
+    border-color:var(--green);
+    color:white;
+}
+
+.leaderCard{
+    padding:18px;
+}
+
+.cardTitle{
+    font-size:12px;
+    letter-spacing:2px;
+    color:#89a2ac;
+    font-weight:1000;
+    margin-bottom:14px;
+}
+
+.leaderRow{
+    display:grid;
+    grid-template-columns:35px 1fr 55px;
+    gap:8px;
+    padding:10px 0;
+    border-bottom:1px solid #142c36;
+    font-size:12px;
+}
+
+.leaderRow:last-child{
+    border-bottom:0;
+}
+
+.rank{
+    color:var(--green);
+    font-weight:1000;
+}
+
+.score{
+    text-align:right;
+    font-weight:1000;
+}
+
+/* =========================
+   GAME
+========================= */
+
+#game{
+    position:relative;
+    overflow:hidden;
+    background:
+        radial-gradient(circle at 50% 50%,#12222a,#050a0e 75%);
+    cursor:crosshair;
+}
+
+.gameGrid{
+    position:absolute;
+    inset:0;
+    opacity:.08;
+    background-image:
+        linear-gradient(#43c8b9 1px,transparent 1px),
+        linear-gradient(90deg,#43c8b9 1px,transparent 1px);
+    background-size:50px 50px;
+}
+
+#world{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+}
+
+/* Player */
+
+.player{
+    position:absolute;
+    width:48px;
+    height:80px;
+    z-index:10;
+    transform:translate(-50%,-50%);
+}
+
+.playerBody{
+    position:absolute;
+    left:10px;
+    bottom:0;
+    width:28px;
+    height:42px;
+    border-radius:9px 9px 6px 6px;
+    background:#2d78a8;
+    border:2px solid #b9e8ff;
+}
+
+.playerHead{
+    position:absolute;
+    left:12px;
+    top:0;
+    width:24px;
+    height:25px;
+    border-radius:50%;
+    background:#d8a37e;
+    border:2px solid #111c22;
+}
+
+.playerLeg{
+    position:absolute;
+    bottom:0;
+    width:9px;
+    height:24px;
+    background:#151d24;
+    border-radius:4px;
+}
+
+.playerLeg.left{
+    left:10px;
+}
+
+.playerLeg.right{
+    right:10px;
+}
+
+.playerArm{
+    position:absolute;
+    top:33px;
+    width:8px;
+    height:27px;
+    background:#d8a37e;
+    border-radius:6px;
+}
+
+.playerArm.left{
+    left:4px;
+    transform:rotate(13deg);
+}
+
+.playerArm.right{
+    right:4px;
+    transform:rotate(-13deg);
+}
+
+/* weapon in hand */
+
+.handGun{
+    position:absolute;
+    left:27px;
+    top:42px;
+    width:35px;
+    height:8px;
+    background:#15191d;
+    border-radius:3px;
+    transform-origin:left center;
+}
+
+.handGun:after{
+    content:"";
+    position:absolute;
+    right:-9px;
+    top:1px;
+    width:12px;
+    height:5px;
+    background:#080a0c;
+}
+
+/* Different guns */
+
+.gun-pistol{
+    width:32px;
+}
+
+.gun-rifle{
+    width:48px;
+    height:7px;
+}
+
+.gun-rifle:before{
+    content:"";
+    position:absolute;
+    left:7px;
+    top:5px;
+    width:12px;
+    height:14px;
+    background:#222;
+    transform:rotate(18deg);
+}
+
+.gun-smg{
+    width:42px;
+    height:9px;
+}
+
+.gun-smg:before{
+    content:"";
+    position:absolute;
+    left:12px;
+    top:7px;
+    width:8px;
+    height:13px;
+    background:#222;
+    transform:rotate(18deg);
+}
+
+.gun-shotgun{
+    width:57px;
+    height:7px;
+}
+
+.gun-shotgun:before{
+    content:"";
+    position:absolute;
+    left:2px;
+    top:8px;
+    width:25px;
+    height:5px;
+    background:#4a2c1c;
+}
+
+/* Zombies */
+
+.zombie{
+    position:absolute;
+    width:52px;
+    height:74px;
+    z-index:6;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 8px 7px rgba(0,0,0,.5));
+}
+
+.zHead{
+    position:absolute;
+    left:11px;
+    top:0;
+    width:30px;
+    height:28px;
+    border-radius:48% 48% 42% 42%;
+    background:#5fba51;
+    border:2px solid #18391c;
+}
+
+.zHead:before,
+.zHead:after{
+    content:"";
+    position:absolute;
+    width:6px;
+    height:7px;
+    background:#18231b;
+    border-radius:50%;
+    top:9px;
+}
+
+.zHead:before{
+    left:6px;
+}
+
+.zHead:after{
+    right:6px;
+}
+
+.zBody{
+    position:absolute;
+    left:10px;
+    top:27px;
+    width:32px;
+    height:39px;
+    background:#3e793e;
+    border:2px solid #17351d;
+    border-radius:7px;
+}
+
+.zArm{
+    position:absolute;
+    width:8px;
+    height:31px;
+    background:#5fba51;
+    border-radius:7px;
+    top:31px;
+}
+
+.zArm.left{
+    left:2px;
+    transform:rotate(18deg);
+}
+
+.zArm.right{
+    right:2px;
+    transform:rotate(-18deg);
+}
+
+.zLeg{
+    position:absolute;
+    bottom:0;
+    width:9px;
+    height:22px;
+    background:#202d25;
+    border-radius:4px;
+}
+
+.zLeg.left{
+    left:12px;
+}
+
+.zLeg.right{
+    right:12px;
+}
+
+/* zombie variants */
+
+.zombie.runner{
+    transform:translate(-50%,-50%) scale(.86);
+}
+
+.zombie.runner .zHead,
+.zombie.runner .zArm{
+    background:#75d957;
+}
+
+.zombie.brute{
+    transform:translate(-50%,-50%) scale(1.28);
+}
+
+.zombie.brute .zHead{
+    background:#4a9b42;
+}
+
+.zombie.brute .zBody{
+    width:39px;
+    left:6px;
+    background:#315d34;
+}
+
+.zombie.toxic .zHead,
+.zombie.toxic .zArm{
+    background:#8bdb37;
+}
+
+.zombie.toxic .zBody{
+    background:#275a32;
+}
+
+.zombie.boss{
+    transform:translate(-50%,-50%) scale(1.55);
+}
+
+.zombie.boss .zHead{
+    background:#2c7f38;
+}
+
+.zombie.boss .zBody{
+    background:#153d24;
+    border-color:#ffbd38;
+}
+
+/* bullets */
+
+.bullet{
+    position:absolute;
+    width:9px;
+    height:4px;
+    background:#ffe873;
+    border-radius:10px;
+    box-shadow:0 0 12px #ffd23d;
+    z-index:8;
+}
+
+.hud{
+    position:absolute;
+    top:15px;
+    left:15px;
+    right:15px;
+    z-index:50;
+    display:flex;
+    justify-content:space-between;
+    pointer-events:none;
+}
+
+.hudBox{
+    min-width:130px;
+    padding:10px 13px;
+    border:1px solid #294551;
+    border-radius:10px;
+    background:rgba(4,12,17,.85);
+}
+
+.hudLabel{
+    font-size:9px;
+    color:#76919c;
+    letter-spacing:1.5px;
+}
+
+.hudValue{
+    font-size:19px;
+    font-weight:1000;
+    margin-top:2px;
+}
+
+.health{
+    position:absolute;
+    left:18px;
+    bottom:18px;
+    z-index:40;
+    width:220px;
+}
+
+.healthText{
+    font-size:10px;
+    color:#9bb3bb;
+    margin-bottom:6px;
+}
+
+.healthBar{
+    height:9px;
+    border-radius:10px;
+    background:#15252c;
+    overflow:hidden;
+}
+
+.healthFill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#19c96f,#5ef09d);
+}
+
+.ammo{
+    position:absolute;
+    right:18px;
+    bottom:18px;
+    z-index:40;
+    text-align:right;
+}
+
+.ammo strong{
+    font-size:30px;
+}
+
+.reloadText{
+    font-size:10px;
+    color:#728c96;
+}
+
+/* =========================
+   MODAL
+========================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:9000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,.72);
+    backdrop-filter:blur(8px);
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modalBox{
+    width:min(820px,94vw);
+    max-height:88vh;
+    overflow:auto;
+    padding:24px;
+    border:1px solid #284752;
+    border-radius:20px;
+    background:#08141c;
+    box-shadow:var(--shadow);
+}
+
+.modalHead{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.modalTitle{
+    font-size:22px;
+    font-weight:1000;
+}
+
+.closeBtn{
+    width:36px;
+    height:36px;
+    border-radius:9px;
+    border:1px solid #294651;
+    background:#0d1b23;
+    color:white;
+}
+
+/* =========================
+   SHOP
+========================= */
+
+.shopTabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+}
+
+.shopTabs button{
+    flex:1;
+    padding:10px;
+    border-radius:9px;
+    border:1px solid #294651;
+    background:#0b1a22;
+    color:#8fa9b2;
+}
+
+.shopTabs button.active{
+    background:var(--green);
+    color:#03140c;
+}
+
+.shopGrid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:13px;
+}
+
+.shopItem{
+    padding:16px;
+    border:1px solid #1e3a45;
+    border-radius:15px;
+    background:#0b1820;
+}
+
+.itemVisual{
+    height:105px;
+    display:grid;
+    place-items:center;
+    margin-bottom:8px;
+}
+
+.itemName{
+    font-size:15px;
+    font-weight:1000;
+}
+
+.itemDesc{
+    color:#728e99;
+    font-size:10px;
+    min-height:31px;
+    margin-top:5px;
+    line-height:1.4;
+}
+
+.price{
+    margin-top:10px;
+    color:#ffd447;
+    font-weight:1000;
+}
+
+.shopAction{
+    width:100%;
+    margin-top:10px;
+    padding:9px;
+    border-radius:8px;
+    border:1px solid #2c4b56;
+    background:#10222b;
+    color:#cbe1e7;
+    font-size:11px;
+    font-weight:900;
+}
+
+.shopAction.buy{
+    background:var(--green);
+    color:#03140c;
+    border:0;
+}
+
+/* 2D character previews */
+
+.charPreview{
+    position:relative;
+    width:80px;
+    height:95px;
+}
+
+.charHead{
+    position:absolute;
+    width:25px;
+    height:25px;
+    border-radius:50%;
+    left:27px;
+    top:3px;
+    background:#d99d78;
+}
+
+.charTorso{
+    position:absolute;
+    width:31px;
+    height:40px;
+    left:24px;
+    top:27px;
+    border-radius:8px;
+    background:#4c76a1;
+}
+
+.charArm{
+    position:absolute;
+    width:8px;
+    height:32px;
+    top:30px;
+    background:#d99d78;
+    border-radius:7px;
+}
+
+.charArm.a{
+    left:17px;
+    transform:rotate(8deg);
+}
+
+.charArm.b{
+    right:17px;
+    transform:rotate(-8deg);
+}
+
+.charLeg{
+    position:absolute;
+    width:9px;
+    height:29px;
+    top:64px;
+    background:#202b31;
+    border-radius:5px;
+}
+
+.charLeg.a{
+    left:27px;
+}
+
+.charLeg.b{
+    left:43px;
+}
+
+.charPreview.cowboy .charTorso{
+    background:#8b5638;
+}
+
+.charPreview.cowboy:before{
+    content:"";
+    position:absolute;
+    width:48px;
+    height:7px;
+    left:16px;
+    top:0;
+    background:#6b402a;
+    border-radius:50%;
+}
+
+.charPreview.cowboy .charHead:after{
+    content:"";
+    position:absolute;
+    left:4px;
+    top:11px;
+    width:17px;
+    height:5px;
+    background:#3b2318;
+}
+
+.charPreview.soldier .charTorso{
+    background:#4e6545;
+}
+
+.charPreview.soldier:before{
+    content:"";
+    position:absolute;
+    width:29px;
+    height:11px;
+    left:25px;
+    top:1px;
+    background:#344932;
+    border-radius:7px 7px 2px 2px;
+}
+
+.charPreview.hitman .charTorso{
+    background:#17191c;
+}
+
+.charPreview.hitman:before{
+    content:"";
+    position:absolute;
+    width:32px;
+    height:4px;
+    left:23px;
+    top:27px;
+    background:#c8c8c8;
+}
+
+/* gun previews */
+
+.weaponPreview{
+    position:relative;
+    width:110px;
+    height:70px;
+}
+
+.weaponBody{
+    position:absolute;
+    left:15px;
+    top:30px;
+    width:70px;
+    height:10px;
+    background:#20262a;
+    border-radius:3px;
+}
+
+.weaponBody:after{
+    content:"";
+    position:absolute;
+    left:12px;
+    top:8px;
+    width:13px;
+    height:23px;
+    background:#181b1e;
+    transform:rotate(18deg);
+}
+
+.weaponPreview.pistol .weaponBody{
+    width:50px;
+}
+
+.weaponPreview.rifle .weaponBody{
+    width:90px;
+}
+
+.weaponPreview.smg .weaponBody{
+    width:68px;
+    height:13px;
+}
+
+.weaponPreview.shotgun .weaponBody{
+    width:96px;
+    height:7px;
+    background:#4e321e;
+}
+
+/* upgrade */
+
+.upgradeRing{
+    width:72px;
+    height:72px;
+    border-radius:50%;
+    border:7px solid #314c57;
+    display:grid;
+    place-items:center;
+    font-weight:1000;
+    color:#91aeb8;
+}
+
+.upgradeRing.green{
+    border-color:#20cf80;
+    color:#20cf80;
+}
+
+.upgradeRing.blue{
+    border-color:#29cfff;
+    color:#29cfff;
+}
+
+.upgradeRing.gold{
+    border-color:#ffd447;
+    color:#ffd447;
+}
+
+.upgradeRing.red{
+    border-color:#ff6371;
+    color:#ff6371;
+}
+
+/* =========================
+   MISSIONS / MULTIPLAYER / ADMIN
+========================= */
+
+.infoGrid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:13px;
+}
+
+.infoCard{
+    padding:16px;
+    border:1px solid #203d48;
+    border-radius:13px;
+    background:#0b1820;
+}
+
+.infoCard h3{
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+.infoCard p{
+    color:#77939e;
+    font-size:11px;
+    line-height:1.5;
+}
+
+.claim{
+    margin-top:12px;
+    padding:9px 13px;
+    border:0;
+    border-radius:8px;
+    background:var(--green);
+    color:#04150d;
+    font-weight:1000;
+}
+
+.disabledBtn{
+    background:#17252c!important;
+    color:#5f737c!important;
+}
+
+.roomBox{
+    text-align:center;
+    padding:25px;
+    border:1px dashed #315563;
+    border-radius:15px;
+    margin-bottom:15px;
+}
+
+.roomCode{
+    font-size:32px;
+    letter-spacing:6px;
+    color:var(--green);
+    font-weight:1000;
+    margin:12px;
+}
+
+.adminConsole{
+    background:#03080c;
+    border:1px solid #203943;
+    border-radius:10px;
+    padding:15px;
+    font-family:monospace;
+}
+
+.adminOutput{
+    height:180px;
+    overflow:auto;
+    white-space:pre-wrap;
+    color:#71f0ae;
+    font-size:12px;
+    margin-bottom:10px;
+}
+
+.adminInput{
+    width:100%;
+    background:#071218;
+    border:1px solid #24424d;
+    color:white;
+    padding:11px;
+    border-radius:8px;
+    outline:none;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:1050px){
+    .homeGrid{
+        grid-template-columns:210px 1fr;
+    }
+
+    .homeGrid>.sideCol:last-child{
+        display:none;
+    }
+}
+
+@media(max-width:760px){
+    .homeGrid{
+        grid-template-columns:1fr;
+        overflow:auto;
+    }
+
+    .homeGrid>.sideCol{
+        display:none;
+    }
+
+    .homeNav{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .shopGrid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .infoGrid{
+        grid-template-columns:1fr;
+    }
+
+    .hero{
+        min-height:600px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     AUTH
+========================= -->
+
+<section id="auth">
+    <div class="authGrid"></div>
+
+    <div class="authBox">
+        <div class="logo">WAR <span>ZONE</span></div>
+        <div class="authSub">ENTER THE BATTLEFIELD</div>
+
+        <div class="authTabs">
+            <button id="loginTab" class="active">SIGN IN</button>
+            <button id="signupTab">CREATE ID</button>
+        </div>
+
+        <div id="loginForm">
+            <div class="field">
+                <label>PLAYER ID</label>
+                <input id="loginId" autocomplete="username" placeholder="ENTER YOUR ID">
+            </div>
+
+            <div class="field">
+                <label>PASSWORD</label>
+                <input id="loginPassword" type="password" autocomplete="current-password" placeholder="ENTER PASSWORD">
+            </div>
+
+            <button class="primary" id="loginBtn">SIGN IN</button>
+        </div>
+
+        <div id="signupForm" class="hidden">
+            <div class="field">
+                <label>CREATE PLAYER ID</label>
+                <input id="signupId" autocomplete="username" placeholder="EXAMPLE: NAMAN">
+            </div>
+
+            <div class="field">
+                <label>PASSWORD</label>
+                <input id="signupPassword" type="password" autocomplete="new-password" placeholder="CREATE PASSWORD">
+            </div>
+
+            <div class="field">
+                <label>CONFIRM PASSWORD</label>
+                <input id="signupConfirm" type="password" autocomplete="new-password" placeholder="CONFIRM PASSWORD">
+            </div>
+
+            <button class="primary" id="signupBtn">CREATE ID</button>
+        </div>
+
+        <div class="authMsg" id="authMsg"></div>
+
+        <div class="smallNote">
+            First time? Create your ID. Next time simply sign in.
+        </div>
+    </div>
+</section>
+
+
+<!-- =========================
+     HOME
+========================= -->
+
+<section id="home" class="screen hidden">
+
+    <header class="topbar">
+
+        <div class="brand">
+            WAR <span>ZONE</span>
+        </div>
+
+        <div class="profile">
+            <div class="avatar" id="avatarLetter">W</div>
+
+            <div>
+                <div class="profileName" id="homeUser">PLAYER</div>
+                <div class="profileLevel">
+                    LEVEL <span id="homeLevel">1</span>
+                </div>
+            </div>
+
+            <button class="menuBtn" id="menuBtn">☰</button>
+        </div>
+
+        <div id="menuPanel" class="menuPanel hidden">
+            <button id="giftBtn">🎁 GIFT COINS</button>
+            <button id="settingsBtn">⚙ SETTINGS</button>
+            <button id="logoutBtn">↪ LOGOUT</button>
+            <button id="adminBtn" class="adminMenu hidden">🛡 ADMIN PANEL</button>
+        </div>
+
+    </header>
+
+
+    <div class="homeGrid">
+
+        <!-- LEFT -->
+
+        <aside class="sideCol">
+
+            <div class="card resourceCard">
+
+                <div class="statLabel">LEVEL</div>
+                <div class="statValue" id="levelValue">1</div>
+
+                <div class="xpBar">
+                    <div class="xpFill" id="xpFill"></div>
+                </div>
+
+                <div style="margin-top:12px;color:#718b96;font-size:10px;">
+                    XP <span id="xpValue">0</span>
+                </div>
+
+            </div>
+
+            <div class="card resourceCard">
+
+                <div class="statLabel">COINS</div>
+                <div class="statValue coin">🪙 <span id="coinValue">0</span></div>
+
+            </div>
+
+            <div class="card resourceCard">
+
+                <div class="statLabel">BEST SCORE</div>
+                <div class="statValue" id="bestValue">0</div>
+
+            </div>
+
+            <div class="card promo">
+
+                <div class="promoTitle">ZOMBIE WAR</div>
+
+                <div class="promoText">
+                    Survive every wave. Upgrade your fighter.
+                    Unlock better weapons and stronger characters.
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- CENTER -->
+
+        <main class="hero">
+
+            <div class="heroTitle">
+                WAR <span>ZONE</span>
+            </div>
+
+            <div class="heroSub">
+                ENTER • AIM • SURVIVE
+            </div>
+
+            <div class="highScore">
+                HIGH SCORE
+                <strong id="heroScore">0</strong>
+            </div>
+
+            <button class="playBtn" id="playBtn">
+                ▶ PLAY
+            </button>
+
+            <div class="homeNav">
+
+                <button id="shopOpenBtn">
+                    🛒 SHOP
+                </button>
+
+                <button id="missionsBtn">
+                    🎯 MISSIONS
+                </button>
+
+                <button id="multiBtn">
+                    👥 MULTIPLAYER
+                </button>
+
+                <button id="leaderBtn">
+                    🏆 LEADERBOARD
+                </button>
+
+                <button id="rewardsBtn">
+                    🎁 REWARDS
+                </button>
+
+                <button id="helpBtn">
+                    ❔ HOW TO PLAY
+                </button>
+
+            </div>
+
+        </main>
+
+
+        <!-- RIGHT -->
+
+        <aside class="sideCol">
+
+            <div class="card leaderCard">
+
+                <div class="cardTitle">
+                    LEADERBOARD
+                </div>
+
+                <div id="leaderboard"></div>
+
+            </div>
+
+            <div class="card resourceCard">
+
+                <div class="statLabel">CURRENT LOADOUT</div>
+
+                <div style="margin-top:9px;font-weight:1000;" id="loadoutWeapon">
+                    PISTOL
+                </div>
+
+                <div style="font-size:10px;color:#718b96;margin-top:4px;">
+                    CHARACTER:
+                    <span id="loadoutCharacter">CIVILIAN</span>
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     GAME
+========================= -->
+
+<section id="game" class="screen hidden">
+
+    <div class="gameGrid"></div>
+
+    <div id="world">
+
+        <div id="player" class="player">
+
+            <div class="playerHead"></div>
+
+            <div class="playerBody"></div>
+
+            <div class="playerArm left"></div>
+            <div class="playerArm right"></div>
+
+            <div class="playerLeg left"></div>
+            <div class="playerLeg right"></div>
+
+            <div id="handGun" class="handGun gun-pistol"></div>
+
+        </div>
+
+    </div>
+
+    <div class="hud">
+
+        <div class="hudBox">
+            <div class="hudLabel">SCORE</div>
+            <div class="hudValue" id="gameScore">0</div>
+        </div>
+
+        <div class="hudBox">
+            <div class="hudLabel">WAVE</div>
+            <div class="hudValue" id="gameWave">1</div>
+        </div>
+
+    </div>
+
+    <div class="health">
+
+        <div class="healthText">
+            HEALTH <span id="healthText">100</span>%
+        </div>
+
+        <div class="healthBar">
+            <div class="healthFill" id="healthFill"></div>
+        </div>
+
+    </div>
+
+    <div class="ammo">
+        <strong id="ammoValue">12</strong>
+        <div class="reloadText">R = RELOAD</div>
+    </div>
+
+</section>
+
+
+<!-- =========================
+     GENERIC MODAL
+========================= -->
+
+<div class="modal" id="modal">
+
+    <div class="modalBox">
+
+        <div class="modalHead">
+
+            <div class="modalTitle" id="modalTitle">
+                SHOP
+            </div>
+
+            <button class="closeBtn" id="closeModal">
+                ✕
+            </button>
+
+        </div>
+
+        <div id="modalContent"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   WAR ZONE
+   SINGLE FILE GAME
+========================================================= */
+
+
+/* =========================================================
+   STORAGE
+========================================================= */
+
+const USERS_KEY = "WARZONE_USERS_V4";
+const CURRENT_KEY = "WARZONE_CURRENT_V4";
+
+const ADMIN_IDS = new Set([
+    "NITIN",
+    "NAMAN",
+    "LOVEKESH"
+]);
+
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function normalizeId(value){
+
+    return String(value || "")
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g,"");
+
+}
+
+
+function safeInt(value, fallback=0){
+
+    const n = parseInt(value);
+
+    return Number.isFinite(n) ? n : fallback;
+
+}
+
+
+function getUsers(){
+
+    try{
+
+        const data = JSON.parse(
+            localStorage.getItem(USERS_KEY) || "{}"
+        );
+
+        return data && typeof data === "object"
+            ? data
+            : {};
+
+    }catch{
+
+        return {};
+
+    }
+
+}
+
+
+function saveUsers(users){
+
+    localStorage.setItem(
+        USERS_KEY,
+        JSON.stringify(users)
+    );
+
+}
+
+
+function getCurrent(){
+
+    try{
+
+        return JSON.parse(
+            localStorage.getItem(CURRENT_KEY) || "null"
+        );
+
+    }catch{
+
+        return null;
+
+    }
+
+}
+
+
+function saveCurrent(){
+
+    if(!currentUser) return;
+
+    const users = getUsers();
+
+    users[currentUser.id] = currentUser;
+
+    saveUsers(users);
+
+    localStorage.setItem(
+        CURRENT_KEY,
+        JSON.stringify(currentUser)
+    );
+
+}
+
+
+/* =========================================================
+   OLD LOGIN MIGRATION
+========================================================= */
+
+function migrateOldUser(){
+
+    try{
+
+        const old = JSON.parse(
+            localStorage.getItem("warzoneUser") || "null"
+        );
+
+        if(!old || !old.username) return;
+
+        const users = getUsers();
+
+        const id = normalizeId(old.username);
+
+        if(!users[id]){
+
+            users[id] = {
+                id:id,
+                password:String(old.password || ""),
+                coins:100,
+                score:0,
+                bestScore:0,
+                xp:0,
+                level:1,
+                wave:1,
+                weapon:"pistol",
+                character:"civilian",
+                ownedWeapons:["pistol"],
+                ownedCharacters:["civilian"],
+                upgrades:{},
+                missionIndex:0,
+                missionProgress:0,
+                claimedMissions:[],
+                kills:0
+            };
+
+            saveUsers(users);
+
+        }
+
+    }catch{}
+
+}
+
+migrateOldUser();
+
+
+/* =========================================================
+   GAME DATA
+========================================================= */
+
+const WEAPONS = {
+
+    pistol:{
+        id:"pistol",
+        name:"PISTOL",
+        price:0,
+        damage:18,
+        fireRate:280,
+        mag:12,
+        reserve:120,
+        speed:15,
+        pellets:1
+    },
+
+    rifle:{
+        id:"rifle",
+        name:"RIFLE",
+        price:1000,
+        damage:25,
+        fireRate:150,
+        mag:30,
+        reserve:180,
+        speed:17,
+        pellets:1
+    },
+
+    smg:{
+        id:"smg",
+        name:"SMG",
+        price:10000,
+        damage:11,
+        fireRate:75,
+        mag:40,
+        reserve:240,
+        speed:18,
+        pellets:1
+    },
+
+    shotgun:{
+        id:"shotgun",
+        name:"SHOTGUN",
+        price:100000,
+        damage:17,
+        fireRate:570,
+        mag:6,
+        reserve:54,
+        speed:13,
+        pellets:7
+    }
+
+};
+
+
+const CHARACTERS = {
+
+    civilian:{
+        id:"civilian",
+        name:"CIVILIAN",
+        price:0,
+        speed:1,
+        health:100,
+        damage:1,
+        reload:1
+    },
+
+    cowboy:{
+        id:"cowboy",
+        name:"COWBOY",
+        price:1000,
+        speed:1.05,
+        health:105,
+        damage:1.05,
+        reload:.96
+    },
+
+    soldier:{
+        id:"soldier",
+        name:"SOLDIER",
+        price:10000,
+        speed:.98,
+        health:125,
+        damage:1.15,
+        reload:1
+    },
+
+    hitman:{
+        id:"hitman",
+        name:"HITMAN",
+        price:100000,
+        speed:1.14,
+        health:100,
+        damage:1.30,
+        reload:.82
+    }
+
+};
+
+
+/* =========================================================
+   UPGRADE RINGS
+========================================================= */
+
+const UPGRADES = [
+
+    {
+        id:"iron_heart",
+        name:"IRON HEART",
+        desc:"Increase maximum health.",
+        type:"health",
+        value:10,
+        base:150
+    },
+
+    {
+        id:"rapid_core",
+        name:"RAPID CORE",
+        desc:"Increase firing speed.",
+        type:"fire",
+        value:5,
+        base:180
+    },
+
+    {
+        id:"dead_eye",
+        name:"DEAD EYE",
+        desc:"Increase bullet damage.",
+        type:"damage",
+        value:5,
+        base:200
+    },
+
+    {
+        id:"ghost_step",
+        name:"GHOST STEP",
+        desc:"Increase movement speed.",
+        type:"speed",
+        value:4,
+        base:160
+    },
+
+    {
+        id:"steel_skin",
+        name:"STEEL SKIN",
+        desc:"Reduce incoming damage.",
+        type:"armor",
+        value:4,
+        base:220
+    },
+
+    {
+        id:"ammo_core",
+        name:"AMMO CORE",
+        desc:"Increase magazine capacity.",
+        type:"ammo",
+        value:2,
+        base:250
+    },
+
+    {
+        id:"hunter_mark",
+        name:"HUNTER MARK",
+        desc:"Extra score from kills.",
+        type:"score",
+        value:5,
+        base:300
+    },
+
+    {
+        id:"war_engine",
+        name:"WAR ENGINE",
+        desc:"Improve overall combat.",
+        type:"combat",
+        value:3,
+        base:350
+    }
+
+];
+
+
+/* =========================================================
+   MISSIONS
+========================================================= */
+
+const MISSIONS = [
+
+    {
+        name:"FIRST BLOOD",
+        desc:"Kill 5 zombies.",
+        type:"kills",
+        goal:5,
+        reward:10
+    },
+
+    {
+        name:"GREEN HUNTER",
+        desc:"Kill 15 zombies.",
+        type:"kills",
+        goal:15,
+        reward:20
+    },
+
+    {
+        name:"SURVIVOR",
+        desc:"Reach Wave 3.",
+        type:"wave",
+        goal:3,
+        reward:15
+    },
+
+    {
+        name:"ZOMBIE BREAKER",
+        desc:"Kill 30 zombies.",
+        type:"kills",
+        goal:30,
+        reward:30
+    },
+
+    {
+        name:"WAVE MASTER",
+        desc:"Reach Wave 5.",
+        type:"wave",
+        goal:5,
+        reward:40
+    },
+
+    {
+        name:"NIGHTMARE",
+        desc:"Kill 60 zombies.",
+        type:"kills",
+        goal:60,
+        reward:70
+    }
+
+];
+
+
+/* =========================================================
+   STATE
+========================================================= */
+
+let currentUser = null;
+
+let gameRunning = false;
+let gameOver = false;
+
+let score = 0;
+let wave = 1;
+let health = 100;
+
+let ammo = 12;
+let reserveAmmo = 120;
+
+let waveKills = 0;
+
+let enemies = [];
+let bullets = [];
+
+let keys = {};
+
+let mouse = {
+    x:innerWidth/2,
+    y:innerHeight/2
+};
+
+let lastShot = 0;
+let spawnTimer = 0;
+let animationId = 0;
+let lastFrame = 0;
+
+
+/* =========================================================
+   DOM
+========================================================= */
+
+const auth = document.getElementById("auth");
+const home = document.getElementById("home");
+const game = document.getElementById("game");
+
+const modal = document.getElementById("modal");
+const modalTitle = document.getElementById("modalTitle");
+const modalContent = document.getElementById("modalContent");
+
+const world = document.getElementById("world");
+const playerEl = document.getElementById("player");
+const handGun = document.getElementById("handGun");
+
+
+/* =========================================================
+   AUTH
+========================================================= */
+
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
+
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+
+const authMsg = document.getElementById("authMsg");
+
+
+function showAuthMessage(message,good=false){
+
+    authMsg.textContent = message;
+
+    authMsg.style.color =
+        good ? "#27e38b" : "#ff7180";
+
+}
+
+
+loginTab.onclick = ()=>{
+
+    loginTab.classList.add("active");
+    signupTab.classList.remove("active");
+
+    loginForm.classList.remove("hidden");
+    signupForm.classList.add("hidden");
+
+    showAuthMessage("");
+
+};
+
+
+signupTab.onclick = ()=>{
+
+    signupTab.classList.add("active");
+    loginTab.classList.remove("active");
+
+    signupForm.classList.remove("hidden");
+    loginForm.classList.add("hidden");
+
+    showAuthMessage("");
+
+};
+
+
+document.getElementById("signupBtn").onclick = ()=>{
+
+    const id = normalizeId(
+        document.getElementById("signupId").value
+    );
+
+    const password =
+        document.getElementById("signupPassword").value;
+
+    const confirm =
+        document.getElementById("signupConfirm").value;
+
+    if(id.length < 3){
+
+        showAuthMessage("ID must contain at least 3 characters.");
+        return;
+
+    }
+
+    if(!/^[A-Z0-9_]+$/.test(id)){
+
+        showAuthMessage(
+            "Use only letters, numbers and underscore."
+        );
+
+        return;
+
+    }
+
+    if(password.length < 4){
+
+        showAuthMessage(
+            "Password must contain at least 4 characters."
+        );
+
+        return;
+
+    }
+
+    if(password !== confirm){
+
+        showAuthMessage(
+            "Passwords do not match."
+        );
+
+        return;
+
+    }
+
+    const users = getUsers();
+
+    if(users[id]){
+
+        showAuthMessage(
+            "This ID already exists. Please SIGN IN."
+        );
+
+        return;
+
+    }
+
+    users[id] = {
+
+        id:id,
+        password:password,
+
+        coins:100,
+        score:0,
+        bestScore:0,
+
+        xp:0,
+        level:1,
+
+        wave:1,
+
+        weapon:"pistol",
+        character:"civilian",
+
+        ownedWeapons:["pistol"],
+        ownedCharacters:["civilian"],
+
+        upgrades:{},
+
+        missionIndex:0,
+        missionProgress:0,
+        claimedMissions:[],
+
+        kills:0
+
+    };
+
+    saveUsers(users);
+
+    showAuthMessage(
+        "ID created successfully. Now SIGN IN.",
+        true
+    );
+
+    document.getElementById("loginId").value = id;
+
+    signupTab.classList.remove("active");
+    loginTab.classList.add("active");
+
+    signupForm.classList.add("hidden");
+    loginForm.classList.remove("hidden");
+
+};
+
+
+document.getElementById("loginBtn").onclick = ()=>{
+
+    const id = normalizeId(
+        document.getElementById("loginId").value
+    );
+
+    const password =
+        document.getElementById("loginPassword").value;
+
+    const users = getUsers();
+
+    if(!id){
+
+        showAuthMessage("Enter your Player ID.");
+        return;
+
+    }
+
+    if(!users[id]){
+
+        showAuthMessage(
+            "ID not found. First use CREATE ID."
+        );
+
+        return;
+
+    }
+
+    if(String(users[id].password) !== String(password)){
+
+        showAuthMessage(
+            "Wrong password."
+        );
+
+        return;
+
+    }
+
+    currentUser = users[id];
+
+    saveCurrent();
+
+    enterHome();
+
+};
+
+
+function enterHome(){
+
+    auth.classList.add("hidden");
+    game.classList.add("hidden");
+    home.classList.remove("hidden");
+
+    updateHome();
+
+}
+
+
+/* Auto login only if valid current session */
+
+window.addEventListener("load",()=>{
+
+    const session = getCurrent();
+
+    if(session && session.id){
+
+        const users = getUsers();
+
+        if(users[session.id]){
+
+            currentUser = users[session.id];
+
+            enterHome();
+
+        }
+
+    }
+
+});
+
+
+/* =========================================================
+   HOME
+========================================================= */
+
+function updateHome(){
+
+    if(!currentUser) return;
+
+    document.getElementById("homeUser").textContent =
+        currentUser.id;
+
+    document.getElementById("avatarLetter").textContent =
+        currentUser.id.charAt(0);
+
+    document.getElementById("homeLevel").textContent =
+        currentUser.level;
+
+    document.getElementById("levelValue").textContent =
+        currentUser.level;
+
+    document.getElementById("xpValue").textContent =
+        currentUser.xp;
+
+    document.getElementById("coinValue").textContent =
+        currentUser.coins;
+
+    document.getElementById("bestValue").textContent =
+        currentUser.bestScore;
+
+    document.getElementById("heroScore").textContent =
+        currentUser.bestScore;
+
+    const xpPercent =
+        Math.min(100,(currentUser.xp % 100));
+
+    document.getElementById("xpFill").style.width =
+        xpPercent + "%";
+
+    document.getElementById("loadoutWeapon").textContent =
+        WEAPONS[currentUser.weapon]?.name || "PISTOL";
+
+    document.getElementById("loadoutCharacter").textContent =
+        CHARACTERS[currentUser.character]?.name || "CIVILIAN";
+
+    document.getElementById("adminBtn")
+        .classList.toggle(
+            "hidden",
+            !ADMIN_IDS.has(currentUser.id)
+        );
+
+    updateLeaderboard();
+
+    updatePlayerVisual();
+
+}
+
+
+/* =========================================================
+   LEADERBOARD
+========================================================= */
+
+function updateLeaderboard(){
+
+    const users = Object.values(getUsers())
+        .sort((a,b)=>safeInt(b.bestScore)-safeInt(a.bestScore))
+        .slice(0,7);
+
+    const box =
+        document.getElementById("leaderboard");
+
+    if(!users.length){
+
+        box.innerHTML =
+            `<div style="color:#657f89;font-size:11px">
+                No players yet.
+             </div>`;
+
+        return;
+
+    }
+
+    box.innerHTML = users.map((u,i)=>`
+
+        <div class="leaderRow">
+
+            <div class="rank">
+                #${i+1}
+            </div>
+
+            <div>
+                ${escapeHTML(u.id)}
+            </div>
+
+            <div class="score">
+                ${safeInt(u.bestScore)}
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+function escapeHTML(text){
+
+    return String(text)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+
+}
+
+
+/* =========================================================
+   MENU
+========================================================= */
+
+document.getElementById("menuBtn").onclick = ()=>{
+
+    document.getElementById("menuPanel")
+        .classList.toggle("hidden");
+
+};
+
+
+document.getElementById("logoutBtn").onclick = ()=>{
+
+    stopGame();
+
+    currentUser = null;
+
+    localStorage.removeItem(CURRENT_KEY);
+
+    document.getElementById("menuPanel")
+        .classList.add("hidden");
+
+    home.classList.add("hidden");
+    game.classList.add("hidden");
+    auth.classList.remove("hidden");
+
+    document.getElementById("loginId").value = "";
+    document.getElementById("loginPassword").value = "";
+
+};
+
+
+document.getElementById("settingsBtn").onclick = ()=>{
+
+    openModal(
+        "SETTINGS",
+        `
+        <div class="infoGrid">
+
+            <div class="infoCard">
+                <h3>Controls</h3>
+                <p>
+                    WASD / Arrow Keys = Move<br>
+                    Mouse = Aim<br>
+                    Click = Shoot<br>
+                    R = Reload<br>
+                    ESC = Leave Match
+                </p>
+            </div>
+
+            <div class="infoCard">
+                <h3>Account</h3>
+                <p>
+                    Player ID:
+                    <strong>${escapeHTML(currentUser.id)}</strong>
+                    <br><br>
+                    Your current progress is stored in this browser.
+                </p>
+            </div>
+
+        </div>
+        `
+    );
+
+};
+
+
+/* =========================================================
+   SHOP
+========================================================= */
+
+document.getElementById("shopOpenBtn").onclick =
+()=>openShop();
+
+
+function openShop(){
+
+    openModal(
+        "SHOP",
+        `
+        <div class="shopTabs">
+
+            <button id="shopCharactersTab" class="active">
+                CHARACTERS
+            </button>
+
+            <button id="shopWeaponsTab">
+                WEAPONS
+            </button>
+
+            <button id="shopUpgradesTab">
+                UPGRADES
+            </button>
+
+        </div>
+
+        <div id="shopArea"></div>
+        `
+    );
+
+    renderCharacterShop();
+
+    document.getElementById("shopCharactersTab").onclick = ()=>{
+
+        activateShopTab("shopCharactersTab");
+        renderCharacterShop();
+
+    };
+
+    document.getElementById("shopWeaponsTab").onclick = ()=>{
+
+        activateShopTab("shopWeaponsTab");
+        renderWeaponShop();
+
+    };
+
+    document.getElementById("shopUpgradesTab").onclick = ()=>{
+
+        activateShopTab("shopUpgradesTab");
+        renderUpgradeShop();
+
+    };
+
+}
+
+
+function activateShopTab(id){
+
+    document.querySelectorAll(".shopTabs button")
+        .forEach(b=>b.classList.remove("active"));
+
+    document.getElementById(id)
+        .classList.add("active");
+
+}
+
+
+function renderCharacterShop(){
+
+    const area =
+        document.getElementById("shopArea");
+
+    area.innerHTML = `
+
+        <div class="shopGrid">
+
+            ${characterCard("civilian")}
+            ${characterCard("cowboy")}
+            ${characterCard("soldier")}
+            ${characterCard("hitman")}
+
+        </div>
+    `;
+
+}
+
+
+function characterCard(id){
+
+    const c = CHARACTERS[id];
+
+    const owned =
+        currentUser.ownedCharacters.includes(id);
+
+    const selected =
+        currentUser.character === id;
+
+    return `
+
+        <div class="shopItem">
+
+            <div class="itemVisual">
+
+                <div class="charPreview ${id}">
+
+                    <div class="charHead"></div>
+
+                    <div class="charTorso"></div>
+
+                    <div class="charArm a"></div>
+                    <div class="charArm b"></div>
+
+                    <div class="charLeg a"></div>
+                    <div class="charLeg b"></div>
+
+                </div>
+
+            </div>
+
+            <div class="itemName">
+                ${c.name}
+            </div>
+
+            <div class="itemDesc">
+                Speed ${Math.round(c.speed*100)}%
+                · Health ${c.health}
+                · Damage ${Math.round(c.damage*100)}%
+            </div>
+
+            <div class="price">
+                ${c.price === 0 ? "FREE" : "🪙 "+c.price}
+            </div>
+
+            ${
+                selected
+                ?
+                `<button class="shopAction disabledBtn">
+                    EQUIPPED
+                 </button>`
+                :
+                owned
+                ?
+                `<button class="shopAction buy"
+                    onclick="equipCharacter('${id}')">
+                    EQUIP
+                 </button>`
+                :
+                `<button class="shopAction"
+                    onclick="buyCharacter('${id}')">
+                    BUY
+                 </button>`
+            }
+
+        </div>
+
+    `;
+
+}
+
+
+function buyCharacter(id){
+
+    const c = CHARACTERS[id];
+
+    if(currentUser.ownedCharacters.includes(id)){
+
+        equipCharacter(id);
+        return;
+
+    }
+
+    if(currentUser.coins < c.price){
+
+        alert("Not enough coins.");
+        return;
+
+    }
+
+    currentUser.coins -= c.price;
+
+    currentUser.ownedCharacters.push(id);
+
+    saveCurrent();
+    updateHome();
+    renderCharacterShop();
+
+}
+
+
+function equipCharacter(id){
+
+    if(!currentUser.ownedCharacters.includes(id))
+        return;
+
+    currentUser.character = id;
+
+    saveCurrent();
+    updateHome();
+    renderCharacterShop();
+
+}
+
+
+function renderWeaponShop(){
+
+    const area =
+        document.getElementById("shopArea");
+
+    area.innerHTML = `
+
+        <div class="shopGrid">
+
+            ${weaponCard("pistol")}
+            ${weaponCard("rifle")}
+            ${weaponCard("smg")}
+            ${weaponCard("shotgun")}
+
+        </div>
+
+    `;
+
+}
+
+
+function weaponCard(id){
+
+    const w = WEAPONS[id];
+
+    const owned =
+        currentUser.ownedWeapons.includes(id);
+
+    const selected =
+        currentUser.weapon === id;
+
+    return `
+
+        <div class="shopItem">
+
+            <div class="itemVisual">
+
+                <div class="weaponPreview ${id}">
+                    <div class="weaponBody"></div>
+                </div>
+
+            </div>
+
+            <div class="itemName">
+                ${w.name}
+            </div>
+
+            <div class="itemDesc">
+                Damage ${w.damage}
+                · Magazine ${w.mag}
+                · Fire ${w.fireRate}ms
+            </div>
+
+            <div class="price">
+                ${w.price === 0 ? "FREE" : "🪙 "+w.price}
+            </div>
+
+            ${
+                selected
+                ?
+                `<button class="shopAction disabledBtn">
+                    EQUIPPED
+                 </button>`
+                :
+                owned
+                ?
+                `<button class="shopAction buy"
+                    onclick="equipWeapon('${id}')">
+                    EQUIP
+                 </button>`
+                :
+                `<button class="shopAction"
+                    onclick="buyWeapon('${id}')">
+                    BUY
+                 </button>`
+            }
+
+        </div>
+
+    `;
+
+}
+
+
+function buyWeapon(id){
+
+    const w = WEAPONS[id];
+
+    if(currentUser.ownedWeapons.includes(id)){
+
+        equipWeapon(id);
+        return;
+
+    }
+
+    if(currentUser.coins < w.price){
+
+        alert("Not enough coins.");
+        return;
+
+    }
+
+    currentUser.coins -= w.price;
+
+    currentUser.ownedWeapons.push(id);
+
+    saveCurrent();
+    updateHome();
+    renderWeaponShop();
+
+}
+
+
+function equipWeapon(id){
+
+    if(!currentUser.ownedWeapons.includes(id))
+        return;
+
+    currentUser.weapon = id;
+
+    saveCurrent();
+    updateHome();
+    renderWeaponShop();
+
+}
+
+
+/* =========================================================
+   UPGRADES
+========================================================= */
+
+function renderUpgradeShop(){
+
+    const area =
+        document.getElementById("shopArea");
+
+    area.innerHTML = `
+
+        <div class="shopGrid">
+
+            ${UPGRADES.map((u,i)=>upgradeCard(u,i)).join("")}
+
+        </div>
+
+    `;
+
+}
+
+
+function upgradeCard(u,index){
+
+    const level =
+        safeInt(currentUser.upgrades[u.id],0);
+
+    const price =
+        Math.floor(
+            u.base *
+            Math.pow(1.55,level)
+        );
+
+    const ringClass =
+        ["green","blue","gold","red"][index%4];
+
+    return `
+
+        <div class="shopItem">
+
+            <div class="itemVisual">
+
+                <div class="upgradeRing ${ringClass}">
+                    ${level}
+                </div>
+
+            </div>
+
+            <div class="itemName">
+                ${u.name}
+            </div>
+
+            <div class="itemDesc">
+                ${u.desc}
+                <br>
+                Level ${level}
+            </div>
+
+            <div class="price">
+                🪙 ${price}
+            </div>
+
+            <button
+                class="shopAction buy"
+                onclick="buyUpgrade('${u.id}')">
+                UPGRADE
+            </button>
+
+        </div>
+
+    `;
+
+}
+
+
+function buyUpgrade(id){
+
+    const u =
+        UPGRADES.find(x=>x.id===id);
+
+    if(!u) return;
+
+    const level =
+        safeInt(currentUser.upgrades[id],0);
+
+    const price =
+        Math.floor(
+            u.base *
+            Math.pow(1.55,level)
+        );
+
+    if(currentUser.coins < price){
+
+        alert("Not enough coins.");
+        return;
+
+    }
+
+    currentUser.coins -= price;
+
+    currentUser.upgrades[id] =
+        level + 1;
+
+    currentUser.xp += 10;
+
+    levelCheck();
+
+    saveCurrent();
+    updateHome();
+    renderUpgradeShop();
+
+}
+
+
+/* =========================================================
+   LEVEL
+========================================================= */
+
+function levelCheck(){
+
+    while(
+        currentUser.xp >=
+        currentUser.level * 100
+    ){
+
+        currentUser.xp -=
+            currentUser.level * 100;
+
+        currentUser.level++;
+
+    }
+
+}
+
+
+/* =========================================================
+   MISSIONS
+========================================================= */
+
+document.getElementById("missionsBtn").onclick =
+()=>openMissions();
+
+
+function openMissions(){
+
+    const m =
+        MISSIONS[
+            currentUser.missionIndex %
+            MISSIONS.length
+        ];
+
+    let progress =
+        currentUser.missionProgress;
+
+    if(m.type === "wave"){
+
+        progress =
+            Math.min(
+                currentUser.wave || 1,
+                m.goal
+            );
+
+    }
+
+    const complete =
+        progress >= m.goal;
+
+    openModal(
+        "MISSIONS",
+        `
+
+        <div class="infoCard">
+
+            <h3>${m.name}</h3>
+
+            <p>${m.desc}</p>
+
+            <div style="
+                margin-top:14px;
+                height:8px;
+                background:#162a32;
+                border-radius:20px;
+                overflow:hidden;
+            ">
+
+                <div style="
+                    width:${Math.min(100,progress/m.goal*100)}%;
+                    height:100%;
+                    background:#27e38b;
+                "></div>
+
+            </div>
+
+            <div style="
+                margin-top:8px;
+                color:#78939d;
+                font-size:11px;
+            ">
+                ${progress} / ${m.goal}
+            </div>
+
+            <div class="price">
+                🪙 REWARD ${m.reward}
+            </div>
+
+            ${
+                complete
+                ?
+                `<button class="claim"
+                    onclick="claimMission()">
+                    CLAIM REWARD
+                 </button>`
+                :
+                `<button class="claim disabledBtn">
+                    IN PROGRESS
+                 </button>`
+            }
+
+        </div>
+
+        `
+    );
+
+}
+
+
+function claimMission(){
+
+    const m =
+        MISSIONS[
+            currentUser.missionIndex %
+            MISSIONS.length
+        ];
+
+    currentUser.coins += m.reward;
+
+    currentUser.missionIndex++;
+
+    currentUser.missionProgress = 0;
+
+    saveCurrent();
+    updateHome();
+
+    openMissions();
+
+}
+
+
+/* =========================================================
+   MULTIPLAYER IDEA
+========================================================= */
+
+document.getElementById("multiBtn").onclick =
+()=>openMultiplayer();
+
+
+function makeRoomCode(){
+
+    return "WZ-" +
+        Math.floor(
+            10000 + Math.random()*90000
+        );
+
+}
+
+
+function openMultiplayer(){
+
+    openModal(
+        "MULTIPLAYER WAR",
+        `
+
+        <div class="roomBox">
+
+            <div style="
+                color:#78949f;
+                font-size:11px;
+                letter-spacing:2px;
+            ">
+                PRIVATE ROOM
+            </div>
+
+            <div class="roomCode" id="roomCode">
+                -----
+            </div>
+
+            <button
+                class="shopAction buy"
+                onclick="createRoom()">
+                CREATE ROOM
+            </button>
+
+        </div>
+
+        <div class="infoGrid">
+
+            <div class="infoCard">
+
+                <h3>🧟 CO-OP ZOMBIE WAR</h3>
+
+                <p>
+                    2–4 players fight together.
+                    Shared zombie waves and team survival.
+                </p>
+
+                <button
+                    class="shopAction"
+                    onclick="selectMode('CO-OP ZOMBIE WAR')">
+                    SELECT
+                </button>
+
+            </div>
+
+            <div class="infoCard">
+
+                <h3>⚔ TEAM WAR</h3>
+
+                <p>
+                    Two teams fight against each other.
+                    Example: 5 vs 5.
+                </p>
+
+                <button
+                    class="shopAction"
+                    onclick="selectMode('TEAM WAR')">
+                    SELECT
+                </button>
+
+            </div>
+
+            <div class="infoCard">
+
+                <h3>🎯 DUEL</h3>
+
+                <p>
+                    1 vs 1 real-time battle.
+                </p>
+
+                <button
+                    class="shopAction"
+                    onclick="selectMode('DUEL')">
+                    SELECT
+                </button>
+
+            </div>
+
+            <div class="infoCard">
+
+                <h3>🔐 PRIVATE ROOM</h3>
+
+                <p>
+                    Create a room and share the code
+                    with friends.
+                </p>
+
+                <input
+                    id="joinRoomInput"
+                    class="adminInput"
+                    placeholder="ENTER ROOM CODE">
+
+                <button
+                    class="shopAction"
+                    onclick="joinRoom()">
+                    JOIN ROOM
+                </button>
+
+            </div>
+
+        </div>
+
+        <div style="
+            margin-top:15px;
+            padding:13px;
+            border:1px solid #1e3944;
+            border-radius:12px;
+            color:#76929d;
+            font-size:11px;
+            line-height:1.6;
+        ">
+            MULTIPLAYER ROADMAP:
+            Browser → WebSocket Server → Match Room →
+            Player Sync → Bullets → Zombies → Score →
+            Match Result.
+        </div>
+
+        `
+    );
+
+}
+
+
+function createRoom(){
+
+    const code =
+        makeRoomCode();
+
+    document.getElementById("roomCode")
+        .textContent = code;
+
+}
+
+
+function joinRoom(){
+
+    const input =
+        document.getElementById("joinRoomInput");
+
+    const code =
+        String(input.value || "")
+        .trim()
+        .toUpperCase();
+
+    if(!code){
+
+        alert("Enter a room code.");
+        return;
+
+    }
+
+    alert(
+        "Room code accepted in prototype.\n\n" +
+        "Real online matchmaking requires the multiplayer server."
+    );
+
+}
+
+
+function selectMode(mode){
+
+    alert(
+        mode +
+        " selected.\n\n" +
+        "This is the multiplayer lobby prototype."
+    );
+
+}
+
+
+/* =========================================================
+   GIFT
+========================================================= */
+
+document.getElementById("giftBtn").onclick =
+()=>openGift();
+
+
+function openGift(){
+
+    const users =
+        Object.values(getUsers())
+        .filter(u=>u.id !== currentUser.id);
+
+    openModal(
+        "GIFT COINS",
+        `
+
+        <div class="field">
+
+            <label>PLAYER ID</label>
+
+            <input
+                id="giftTarget"
+                placeholder="ENTER PLAYER ID">
+
+        </div>
+
+        <div class="field">
+
+            <label>COINS</label>
+
+            <input
+                id="giftAmount"
+                type="number"
+                min="1"
+                placeholder="100">
+
+        </div>
+
+        <button
+            class="primary"
+            onclick="sendGift()">
+            SEND COINS
+        </button>
+
+        <div style="
+            margin-top:15px;
+            color:#718d97;
+            font-size:11px;
+        ">
+            Registered players:
+            ${users.length}
+        </div>
+
+        `
+    );
+
+}
+
+
+function sendGift(){
+
+    const target =
+        normalizeId(
+            document.getElementById("giftTarget").value
+        );
+
+    const amount =
+        safeInt(
+            document.getElementById("giftAmount").value
+        );
+
+    const users = getUsers();
+
+    if(!users[target]){
+
+        alert("Player ID not found.");
+        return;
+
+    }
+
+    if(target === currentUser.id){
+
+        alert("You cannot gift yourself.");
+        return;
+
+    }
+
+    if(amount <= 0){
+
+        alert("Enter a valid amount.");
+        return;
+
+    }
+
+    if(currentUser.coins < amount){
+
+        alert("Not enough coins.");
+        return;
+
+    }
+
+    currentUser.coins -= amount;
+
+    users[target].coins =
+        safeInt(users[target].coins) + amount;
+
+    users[currentUser.id] =
+        currentUser;
+
+    saveUsers(users);
+
+    saveCurrent();
+
+    updateHome();
+
+    alert(
+        amount +
+        " coins sent to " +
+        target
+    );
+
+    closeModal();
+
+}
+
+
+/* =========================================================
+   LEADERBOARD
+========================================================= */
+
+document.getElementById("leaderBtn").onclick =
+()=>{
+
+    const users =
+        Object.values(getUsers())
+        .sort(
+            (a,b)=>
+                safeInt(b.bestScore) -
+                safeInt(a.bestScore)
+        );
+
+    openModal(
+        "GLOBAL LEADERBOARD",
+        `
+        <div>
+            ${
+                users.length
+                ?
+                users.map((u,i)=>`
+
+                    <div class="leaderRow">
+
+                        <div class="rank">
+                            #${i+1}
+                        </div>
+
+                        <div>
+                            ${escapeHTML(u.id)}
+                        </div>
+
+                        <div class="score">
+                            ${safeInt(u.bestScore)}
+                        </div>
+
+                    </div>
+
+                `).join("")
+                :
+                `<p>No players yet.</p>`
+            }
+        </div>
+        `
+    );
+
+};
+
+
+/* =========================================================
+   REWARDS
+========================================================= */
+
+document.getElementById("rewardsBtn").onclick =
+()=>{
+
+    openModal(
+        "DAILY REWARDS",
+        `
+
+        <div class="infoGrid">
+
+            <div class="infoCard">
+                <h3>DAY 1</h3>
+                <p>Daily reward</p>
+                <button
+                    class="claim"
+                    onclick="dailyReward(1)">
+                    CLAIM 10 COINS
+                </button>
+            </div>
+
+            <div class="infoCard">
+                <h3>DAY 2</h3>
+                <p>Daily reward</p>
+                <button
+                    class="claim"
+                    onclick="dailyReward(2)">
+                    CLAIM 20 COINS
+                </button>
+            </div>
+
+            <div class="infoCard">
+                <h3>DAY 3</h3>
+                <p>Daily reward</p>
+                <button
+                    class="claim"
+                    onclick="dailyReward(3)">
+                    CLAIM 30 COINS
+                </button>
+            </div>
+
+            <div class="infoCard">
+                <h3>DAY 7</h3>
+                <p>Weekly bonus</p>
+                <button
+                    class="claim"
+                    onclick="dailyReward(7)">
+                    CLAIM 100 COINS
+                </button>
+            </div>
+
+        </div>
+
+        `
+    );
+
+};
+
+
+function dailyReward(day){
+
+    const key =
+        "WZ_REWARD_" +
+        day +
+        "_" +
+        new Date().toDateString() +
+        "_" +
+        currentUser.id;
+
+    if(localStorage.getItem(key)){
+
+        alert("Already claimed today.");
+        return;
+
+    }
+
+    const amount =
+        day === 7 ? 100 : day * 10;
+
+    currentUser.coins += amount;
+
+    localStorage.setItem(key,"1");
+
+    saveCurrent();
+    updateHome();
+
+    alert(
+        "You received " +
+        amount +
+        " coins!"
+    );
+
+};
+
+
+/* =========================================================
+   HELP
+========================================================= */
+
+document.getElementById("helpBtn").onclick =
+()=>{
+
+    openModal(
+        "HOW TO PLAY",
+        `
+
+        <div class="infoGrid">
+
+            <div class="infoCard">
+                <h3>MOVE</h3>
+                <p>
+                    WASD or Arrow Keys
+                </p>
+            </div>
+
+            <div class="infoCard">
+                <h3>AIM</h3>
+                <p>
+                    Move your mouse to aim.
+                </p>
+            </div>
+
+            <div class="infoCard">
+                <h3>SHOOT</h3>
+                <p>
+                    Hold mouse button to fire.
+                </p>
+            </div>
+
+            <div class="infoCard">
+                <h3>RELOAD</h3>
+                <p>
+                    Press R.
+                </p>
+            </div>
+
+            <div class="infoCard">
+                <h3>WAVES</h3>
+                <p>
+                    Kill all required zombies.
+                    Every completed wave gives
+                    exactly 3 or 4 coins.
+                </p>
+            </div>
+
+            <div class="infoCard">
+                <h3>SHOP</h3>
+                <p>
+                    Characters, weapons and upgrade
+                    rings are all inside SHOP.
+                </p>
+            </div>
+
+        </div>
+
+        `
+    );
+
+};
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+function openModal(title,content){
+
+    modalTitle.textContent = title;
+
+    modalContent.innerHTML = content;
+
+    modal.classList.add("show");
+
+}
+
+
+function closeModal(){
+
+    modal.classList.remove("show");
+
+}
+
+
+document.getElementById("closeModal")
+    .onclick = closeModal;
+
+
+modal.addEventListener("click",e=>{
+
+    if(e.target === modal)
+        closeModal();
+
+});
+
+
+/* =========================================================
+   PLAYER VISUAL
+========================================================= */
+
+function updatePlayerVisual(){
+
+    if(!currentUser) return;
+
+    const c =
+        CHARACTERS[currentUser.character] ||
+        CHARACTERS.civilian;
+
+    playerEl.style.transform =
+        `translate(-50%,-50%) scale(${c.speed < 1 ? .95 : 1})`;
+
+    const body =
+        playerEl.querySelector(".playerBody");
+
+    if(currentUser.character === "cowboy"){
+
+        body.style.background = "#8b5638";
+
+    }else if(currentUser.character === "soldier"){
+
+        body.style.background = "#4e6545";
+
+    }else if(currentUser.character === "hitman"){
+
+        body.style.background = "#15171a";
+
+    }else{
+
+        body.style.background = "#2d78a8";
+
+    }
+
+    handGun.className =
+        "handGun gun-" +
+        currentUser.weapon;
+
+}
+
+
+/* =========================================================
+   PLAY
+========================================================= */
+
+document.getElementById("playBtn").onclick =
+()=>startGame();
+
+
+function startGame(){
+
+    stopGame();
+
+    gameRunning = true;
+    gameOver = false;
+
+    score = 0;
+    wave = 1;
+    waveKills = 0;
+
+    enemies = [];
+    bullets = [];
+
+    const weapon =
+        WEAPONS[currentUser.weapon] ||
+        WEAPONS.pistol;
+
+    ammo = weapon.mag;
+    reserveAmmo = weapon.reserve;
+
+    const c =
+        CHARACTERS[currentUser.character] ||
+        CHARACTERS.civilian;
+
+    health =
+        c.health;
+
+    playerEl.style.left =
+        (innerWidth * .72) + "px";
+
+    playerEl.style.top =
+        (innerHeight * .55) + "px";
+
+    document.querySelectorAll(".zombie,.bullet")
+        .forEach(el=>el.remove());
+
+    home.classList.add("hidden");
+    game.classList.remove("hidden");
+
+    updateGameHUD();
+
+    lastFrame =
+        performance.now();
+
+    animationId =
+        requestAnimationFrame(gameLoop);
+
+}
+
+
+/* =========================================================
+   CLEAN STOP
+========================================================= */
+
+function stopGame(){
+
+    gameRunning = false;
+
+    if(animationId){
+
+        cancelAnimationFrame(animationId);
+
+        animationId = 0;
+
+    }
+
+    enemies.forEach(e=>{
+
+        if(e.el) e.el.remove();
+
+    });
+
+    bullets.forEach(b=>{
+
+        if(b.el) b.el.remove();
+
+    });
+
+    enemies = [];
+    bullets = [];
+
+}
+
+
+/* =========================================================
+   GAME LOOP
+========================================================= */
+
+function gameLoop(time){
+
+    if(!gameRunning) return;
+
+    const dt =
+        Math.min(
+            40,
+            time - lastFrame
+        );
+
+    lastFrame = time;
+
+    updatePlayer(dt);
+    updateEnemies(dt);
+    updateBullets(dt);
+
+    spawnTimer += dt;
+
+    const spawnDelay =
+        Math.max(
+            260,
+            900 - wave*45
+        );
+
+    if(spawnTimer >= spawnDelay){
+
+        spawnTimer = 0;
+
+        const count =
+            wave >= 8 && Math.random() < .25
+            ? 2
+            : 1;
+
+        for(let i=0;i<count;i++)
+            spawnEnemy();
+
+    }
+
+    checkWave();
+
+    animationId =
+        requestAnimationFrame(gameLoop);
+
+}
+
+
+/* =========================================================
+   PLAYER
+========================================================= */
+
+function updatePlayer(dt){
+
+    let dx = 0;
+    let dy = 0;
+
+    if(keys["w"] || keys["arrowup"])
+        dy -= 1;
+
+    if(keys["s"] || keys["arrowdown"])
+        dy += 1;
+
+    if(keys["a"] || keys["arrowleft"])
+        dx -= 1;
+
+    if(keys["d"] || keys["arrowright"])
+        dx += 1;
+
+    if(dx || dy){
+
+        const len =
+            Math.hypot(dx,dy);
+
+        dx /= len;
+        dy /= len;
+
+        const c =
+            CHARACTERS[currentUser.character] ||
+            CHARACTERS.civilian;
+
+        const speed =
+            5 * c.speed *
+            (
+                1 +
+                getUpgradeLevel("ghost_step")*.04
+            );
+
+        let x =
+            parseFloat(playerEl.style.left) || innerWidth*.72;
+
+        let y =
+            parseFloat(playerEl.style.top) || innerHeight*.55;
+
+        x += dx * speed * dt/16;
+        y += dy * speed * dt/16;
+
+        x =
+            Math.max(
+                40,
+                Math.min(innerWidth-40,x)
+            );
+
+        y =
+            Math.max(
+                90,
+                Math.min(innerHeight-50,y)
+            );
+
+        playerEl.style.left =
+            x + "px";
+
+        playerEl.style.top =
+            y + "px";
+
+    }
+
+}
+
+
+/* =========================================================
+   AIM
+========================================================= */
+
+function aimWeapon(){
+
+    const rect =
+        playerEl.getBoundingClientRect();
+
+    const px =
+        rect.left +
+        rect.width/2;
+
+    const py =
+        rect.top +
+        rect.height/2;
+
+    const angle =
+        Math.atan2(
+            mouse.y-py,
+            mouse.x-px
+        ) *
+        180/Math.PI;
+
+    handGun.style.transform =
+        `rotate(${angle}deg)`;
+
+}
+
+
+/* =========================================================
+   SHOOT
+========================================================= */
+
+function shoot(){
+
+    if(!gameRunning || gameOver)
+        return;
+
+    const now =
+        performance.now();
+
+    const weapon =
+        WEAPONS[currentUser.weapon] ||
+        WEAPONS.pistol;
+
+    const fireMultiplier =
+        1 -
+        getUpgradeLevel("rapid_core")*.05;
+
+    const delay =
+        Math.max(
+            35,
+            weapon.fireRate *
+            fireMultiplier *
+            (
+                CHARACTERS[currentUser.character]
+                ?.reload || 1
+            )
+        );
+
+    if(now-lastShot < delay)
+        return;
+
+    if(ammo <= 0){
+
+        reload();
+
+        return;
+
+    }
+
+    lastShot = now;
+
+    ammo--;
+
+    updateGameHUD();
+
+    const rect =
+        playerEl.getBoundingClientRect();
+
+    const px =
+        rect.left +
+        rect.width/2;
+
+    const py =
+        rect.top +
+        rect.height/2;
+
+    const angle =
+        Math.atan2(
+            mouse.y-py,
+            mouse.x-px
+        );
+
+    const pellets =
+        weapon.pellets || 1;
+
+    for(let i=0;i<pellets;i++){
+
+        const spread =
+            (Math.random()-.5) *
+            (currentUser.weapon === "shotgun"
+                ? .25
+                : .035);
+
+        const a =
+            angle + spread;
+
+        const bullet =
+            document.createElement("div");
+
+        bullet.className =
+            "bullet";
+
+        world.appendChild(bullet);
+
+        const speed =
+            weapon.speed;
+
+        bullets.push({
+
+            el:bullet,
+
+            x:px,
+            y:py,
+
+            vx:Math.cos(a)*speed,
+            vy:Math.sin(a)*speed,
+
+            damage:
+                weapon.damage *
+                (
+                    1 +
+                    getUpgradeLevel("dead_eye")*.05
+                ) *
+                (
+                    CHARACTERS[currentUser.character]
+                    ?.damage || 1
+                )
+
+        });
+
+    }
+
+}
+
+
+/* =========================================================
+   RELOAD
+========================================================= */
+
+function reload(){
+
+    const weapon =
+        WEAPONS[currentUser.weapon] ||
+        WEAPONS.pistol;
+
+    if(ammo >= weapon.mag)
+        return;
+
+    if(reserveAmmo <= 0)
+        return;
+
+    const need =
+        weapon.mag-ammo;
+
+    const amount =
+        Math.min(
+            need,
+            reserveAmmo
+        );
+
+    ammo += amount;
+    reserveAmmo -= amount;
+
+    updateGameHUD();
+
+}
+
+
+/* =========================================================
+   BULLETS
+========================================================= */
+
+function updateBullets(dt){
+
+    const factor =
+        dt/16;
+
+    for(let i=bullets.length-1;i>=0;i--){
+
+        const b =
+            bullets[i];
+
+        b.x +=
+            b.vx *
+            factor;
+
+        b.y +=
+            b.vy *
+            factor;
+
+        b.el.style.left =
+            b.x + "px";
+
+        b.el.style.top =
+            b.y + "px";
+
+        let hit = false;
+
+        for(let j=enemies.length-1;j>=0;j--){
+
+            const e =
+                enemies[j];
+
+            const dist =
+                Math.hypot(
+                    b.x-e.x,
+                    b.y-e.y
+                );
+
+            if(dist < e.radius){
+
+                e.hp -= b.damage;
+
+                hit = true;
+
+                if(e.hp <= 0)
+                    killEnemy(j);
+
+                break;
+
+            }
+
+        }
+
+        if(
+            hit ||
+            b.x < -50 ||
+            b.x > innerWidth+50 ||
+            b.y < -50 ||
+            b.y > innerHeight+50
+        ){
+
+            b.el.remove();
+
+            bullets.splice(i,1);
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   SPAWN ZOMBIE
+========================================================= */
+
+function spawnEnemy(){
+
+    if(!gameRunning)
+        return;
+
+    /*
+       IMPORTANT:
+       Zombies only come from LEFT / MID-LEFT.
+    */
+
+    const x =
+        -35 -
+        Math.random()*100;
+
+    const y =
+        innerHeight *
+        (.18 + Math.random()*.64);
+
+    let type =
+        "normal";
+
+    const r =
+        Math.random();
+
+    if(wave >= 10 && r < .08)
+        type = "boss";
+    else if(wave >= 7 && r < .18)
+        type = "toxic";
+    else if(wave >= 4 && r < .25)
+        type = "brute";
+    else if(wave >= 2 && r < .35)
+        type = "runner";
+
+
+    const el =
+        document.createElement("div");
+
+    el.className =
+        "zombie " + type;
+
+    el.innerHTML = `
+
+        <div class="zHead"></div>
+
+        <div class="zBody"></div>
+
+        <div class="zArm left"></div>
+        <div class="zArm right"></div>
+
+        <div class="zLeg left"></div>
+        <div class="zLeg right"></div>
+
+    `;
+
+    world.appendChild(el);
+
+
+    const baseHealth =
+        35 + wave*9;
+
+    let hp =
+        baseHealth;
+
+    let speed =
+        1.0 + wave*.045;
+
+    let radius =
+        26;
+
+    if(type === "runner"){
+
+        hp *= .72;
+        speed *= 1.7;
+        radius = 23;
+
+    }
+
+    if(type === "brute"){
+
+        hp *= 2.3;
+        speed *= .65;
+        radius = 38;
+
+    }
+
+    if(type === "toxic"){
+
+        hp *= 1.35;
+        speed *= .9;
+        radius = 29;
+
+    }
+
+    if(type === "boss"){
+
+        hp *= 4;
+        speed *= .58;
+        radius = 43;
+
+    }
+
+    const enemy = {
+
+        el:el,
+
+        x:x,
+        y:y,
+
+        hp:hp,
+        maxHp:hp,
+
+        speed:speed,
+
+        radius:radius,
+
+        damage:
+            type === "boss"
+            ? 18
+            : type === "brute"
+            ? 12
+            : 7,
+
+        type:type
+
+    };
+
+    enemies.push(enemy);
+
+    renderEnemy(enemy);
+
+}
+
+
+/* =========================================================
+   UPDATE ENEMIES
+========================================================= */
+
+function updateEnemies(dt){
+
+    const rect =
+        playerEl.getBoundingClientRect();
+
+    const px =
+        rect.left +
+        rect.width/2;
+
+    const py =
+        rect.top +
+        rect.height/2;
+
+    for(let i=enemies.length-1;i>=0;i--){
+
+        const e =
+            enemies[i];
+
+        const dx =
+            px-e.x;
+
+        const dy =
+            py-e.y;
+
+        const distance =
+            Math.max(
+                1,
+                Math.hypot(dx,dy)
+            );
+
+        e.x +=
+            dx/distance *
+            e.speed *
+            dt/16;
+
+        e.y +=
+            dy/distance *
+            e.speed *
+            dt/16;
+
+        renderEnemy(e);
+
+        if(distance < 48){
+
+            takeDamage(
+                e.damage *
+                (
+                    1 -
+                    getUpgradeLevel("steel_skin")*.04
+                )
+            );
+
+            e.x -=
+                dx/distance*30;
+
+            e.y -=
+                dy/distance*30;
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   RENDER ENEMY
+========================================================= */
+
+function renderEnemy(e){
+
+    e.el.style.left =
+        e.x + "px";
+
+    e.el.style.top =
+        e.y + "px";
+
+}
+
+
+/* =========================================================
+   DAMAGE
+========================================================= */
+
+function takeDamage(amount){
+
+    if(!gameRunning)
+        return;
+
+    health -= amount;
+
+    health =
+        Math.max(
+            0,
+            health
+        );
+
+    updateGameHUD();
+
+    if(health <= 0){
+
+        endGame();
+
+    }
+
+}
+
+
+/* =========================================================
+   KILL ENEMY
+========================================================= */
+
+function killEnemy(index){
+
+    const e =
+        enemies[index];
+
+    if(!e) return;
+
+    if(e.el)
+        e.el.remove();
+
+    enemies.splice(index,1);
+
+    score +=
+        10 +
+        getUpgradeLevel("hunter_mark")*2;
+
+    waveKills++;
+
+    currentUser.kills =
+        safeInt(currentUser.kills)+1;
+
+    currentUser.missionProgress =
+        safeInt(currentUser.missionProgress)+1;
+
+    currentUser.xp += 2;
+
+    levelCheck();
+
+    updateGameHUD();
+
+}
+
+
+/* =========================================================
+   WAVE
+========================================================= */
+
+function checkWave(){
+
+    const required =
+        4 + wave*2;
+
+    if(waveKills < required)
+        return;
+
+    wave++;
+
+    waveKills = 0;
+
+    /*
+       IMPORTANT:
+       Every wave = exactly 3 or 4 coins.
+    */
+
+    const reward =
+        3 +
+        Math.floor(Math.random()*2);
+
+    currentUser.coins += reward;
+
+    currentUser.wave =
+        Math.max(
+            currentUser.wave || 1,
+            wave
+        );
+
+    currentUser.missionProgress =
+        currentUser.missionProgress;
+
+    saveCurrent();
+
+    updateHome();
+
+    updateGameHUD();
+
+}
+
+
+/* =========================================================
+   GAME OVER
+========================================================= */
+
+function endGame(){
+
+    if(gameOver)
+        return;
+
+    gameOver = true;
+    gameRunning = false;
+
+    if(score > currentUser.bestScore){
+
+        currentUser.bestScore =
+            score;
+
+    }
+
+    if(score > currentUser.score){
+
+        currentUser.score =
+            score;
+
+    }
+
+    currentUser.wave =
+        Math.max(
+            currentUser.wave || 1,
+            wave
+        );
+
+    saveCurrent();
+
+    setTimeout(()=>{
+
+        const restart =
+            confirm(
+                "GAME OVER\n\n" +
+                "Score: " + score +
+                "\nWave: " + wave +
+                "\n\nOK = RESTART\nCancel = HOME"
+            );
+
+        /*
+           IMPORTANT:
+           Complete cleanup before restarting.
+        */
+
+        stopGame();
+
+        if(restart){
+
+            startGame();
+
+        }else{
+
+            game.classList.add("hidden");
+            home.classList.remove("hidden");
+
+            updateHome();
+
+        }
+
+    },150);
+
+}
+
+
+/* =========================================================
+   GAME HUD
+========================================================= */
+
+function updateGameHUD(){
+
+    document.getElementById("gameScore")
+        .textContent = score;
+
+    document.getElementById("gameWave")
+        .textContent = wave;
+
+    document.getElementById("ammoValue")
+        .textContent = ammo;
+
+    document.getElementById("healthText")
+        .textContent =
+            Math.round(health);
+
+    document.getElementById("healthFill")
+        .style.width =
+            Math.max(
+                0,
+                health /
+                (
+                    CHARACTERS[currentUser.character]
+                    ?.health || 100
+                ) *
+                100
+            ) + "%";
+
+}
+
+
+/* =========================================================
+   UPGRADE HELPERS
+========================================================= */
+
+function getUpgradeLevel(id){
+
+    return safeInt(
+        currentUser?.upgrades?.[id],
+        0
+    );
+
+}
+
+
+/* =========================================================
+   INPUT
+========================================================= */
+
+window.addEventListener("keydown",e=>{
+
+    keys[e.key.toLowerCase()] = true;
+
+    if(
+        e.key.toLowerCase() === "r" &&
+        gameRunning
+    ){
+
+        reload();
+
+    }
+
+    if(
+        e.key === "Escape" &&
+        gameRunning
+    ){
+
+        stopGame();
+
+        game.classList.add("hidden");
+        home.classList.remove("hidden");
+
+        updateHome();
+
+    }
+
+});
+
+
+window.addEventListener("keyup",e=>{
+
+    keys[e.key.toLowerCase()] = false;
+
+});
+
+
+window.addEventListener("mousemove",e=>{
+
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+
+    if(gameRunning)
+        aimWeapon();
+
+});
+
+
+let mouseDown = false;
+
+window.addEventListener("mousedown",e=>{
+
+    if(e.button === 0)
+        mouseDown = true;
+
+});
+
+
+window.addEventListener("mouseup",e=>{
+
+    if(e.button === 0)
+        mouseDown = false;
+
+});
+
+
+setInterval(()=>{
+
+    if(mouseDown && gameRunning)
+        shoot();
+
+},30);
+
+
+/* =========================================================
+   KEEP AIM UPDATED
+========================================================= */
+
+setInterval(()=>{
+
+    if(gameRunning)
+        aimWeapon();
+
+},30);
+
+
+/* =========================================================
+   RESIZE
+========================================================= */
+
+window.addEventListener("resize",()=>{
+
+    if(!gameRunning)
+        return;
+
+    let x =
+        parseFloat(playerEl.style.left) ||
+        innerWidth*.72;
+
+    let y =
+        parseFloat(playerEl.style.top) ||
+        innerHeight*.55;
+
+    x =
+        Math.max(
+            40,
+            Math.min(innerWidth-40,x)
+        );
+
+    y =
+        Math.max(
+            90,
+            Math.min(innerHeight-50,y)
+        );
+
+    playerEl.style.left =
+        x+"px";
+
+    playerEl.style.top =
+        y+"px";
+
+});
+
+
+/* =========================================================
+   ADMIN PANEL
+========================================================= */
+
+document.getElementById("adminBtn").onclick =
+()=>openAdmin();
+
+
+function openAdmin(){
+
+    if(
+        !currentUser ||
+        !ADMIN_IDS.has(currentUser.id)
+    ){
+
+        alert("Admin access denied.");
+        return;
+
+    }
+
+    openModal(
+        "ADMIN COMMAND CENTER",
+        `
+
+        <div class="adminConsole">
+
+            <div class="adminOutput" id="adminOutput">
+WAR ZONE ADMIN CONSOLE
+Type HELP for commands.
+
+            </div>
+
+            <input
+                id="adminInput"
+                class="adminInput"
+                placeholder="HELP">
+
+        </div>
+
+        `
+    );
+
+    const input =
+        document.getElementById("adminInput");
+
+    input.focus();
+
+    input.addEventListener(
+        "keydown",
+        e=>{
+
+            if(e.key === "Enter"){
+
+                runAdminCommand(
+                    input.value
+                );
+
+                input.value = "";
+
+            }
+
+        }
+    );
+
+}
+
+
+function adminPrint(text){
+
+    const out =
+        document.getElementById("adminOutput");
+
+    if(!out) return;
+
+    out.textContent +=
+        "\n" + text;
+
+    out.scrollTop =
+        out.scrollHeight;
+
+}
+
+
+function runAdminCommand(raw){
+
+    if(
+        !currentUser ||
+        !ADMIN_IDS.has(currentUser.id)
+    ){
+
+        return;
+
+    }
+
+    const parts =
+        String(raw || "")
+        .trim()
+        .split(/\s+/);
+
+    const command =
+        (parts.shift() || "")
+        .toUpperCase();
+
+    const users =
+        getUsers();
+
+    switch(command){
+
+        case "HELP":
+
+            adminPrint(
+`
+ADDCOINS ID AMOUNT
+ADDSCORE ID AMOUNT
+ADDXP ID AMOUNT
+SETLEVEL ID LEVEL
+HEAL
+UNLOCKWEAPON ID WEAPON
+UNLOCKALLWEAPONS ID
+UNLOCKCHARACTER ID CHARACTER
+UNLOCKALLCHARACTERS ID
+SETWEAPON ID WEAPON
+SETCHARACTER ID CHARACTER
+RESETPLAYER ID
+LIST
+`
+            );
+
+        break;
+
+
+        case "ADDCOINS":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            const amount =
+                safeInt(parts[1]);
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            users[id].coins =
+                safeInt(users[id].coins)+amount;
+
+            adminPrint(
+                `Added ${amount} coins to ${id}.`
+            );
+
+        }break;
+
+
+        case "ADDSCORE":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            const amount =
+                safeInt(parts[1]);
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            users[id].bestScore =
+                safeInt(users[id].bestScore)+amount;
+
+            adminPrint(
+                `Added score to ${id}.`
+            );
+
+        }break;
+
+
+        case "ADDXP":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            const amount =
+                safeInt(parts[1]);
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            users[id].xp =
+                safeInt(users[id].xp)+amount;
+
+            while(
+                users[id].xp >=
+                users[id].level*100
+            ){
+
+                users[id].xp -=
+                    users[id].level*100;
+
+                users[id].level++;
+
+            }
+
+            adminPrint(
+                `Added XP to ${id}.`
+            );
+
+        }break;
+
+
+        case "SETLEVEL":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            const level =
+                Math.max(
+                    1,
+                    safeInt(parts[1],1)
+                );
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            users[id].level =
+                level;
+
+            adminPrint(
+                `${id} level = ${level}`
+            );
+
+        }break;
+
+
+        case "UNLOCKWEAPON":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            const weapon =
+                String(parts[1] || "")
+                .toLowerCase();
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            if(!WEAPONS[weapon]){
+
+                adminPrint(
+                    "Weapon: pistol/rifle/smg/shotgun"
+                );
+
+                break;
+
+            }
+
+            if(
+                !users[id].ownedWeapons
+                .includes(weapon)
+            ){
+
+                users[id].ownedWeapons
+                    .push(weapon);
+
+            }
+
+            adminPrint(
+                `${weapon} unlocked for ${id}.`
+            );
+
+        }break;
+
+
+        case "UNLOCKALLWEAPONS":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            users[id].ownedWeapons =
+                Object.keys(WEAPONS);
+
+            adminPrint(
+                `All weapons unlocked for ${id}.`
+            );
+
+        }break;
+
+
+        case "UNLOCKCHARACTER":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            const character =
+                String(parts[1] || "")
+                .toLowerCase();
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            if(!CHARACTERS[character]){
+
+                adminPrint(
+                    "Character: civilian/cowboy/soldier/hitman"
+                );
+
+                break;
+
+            }
+
+            if(
+                !users[id].ownedCharacters
+                .includes(character)
+            ){
+
+                users[id].ownedCharacters
+                    .push(character);
+
+            }
+
+            adminPrint(
+                `${character} unlocked for ${id}.`
+            );
+
+        }break;
+
+
+        case "UNLOCKALLCHARACTERS":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            users[id].ownedCharacters =
+                Object.keys(CHARACTERS);
+
+            adminPrint(
+                `All characters unlocked for ${id}.`
+            );
+
+        }break;
+
+
+        case "SETWEAPON":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            const weapon =
+                String(parts[1] || "")
+                .toLowerCase();
+
+            if(!users[id] || !WEAPONS[weapon]){
+
+                adminPrint("Invalid player/weapon.");
+                break;
+
+            }
+
+            users[id].weapon =
+                weapon;
+
+            if(
+                !users[id].ownedWeapons
+                .includes(weapon)
+            ){
+
+                users[id].ownedWeapons
+                    .push(weapon);
+
+            }
+
+            adminPrint(
+                `${id} weapon = ${weapon}`
+            );
+
+        }break;
+
+
+        case "SETCHARACTER":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            const character =
+                String(parts[1] || "")
+                .toLowerCase();
+
+            if(!users[id] || !CHARACTERS[character]){
+
+                adminPrint("Invalid player/character.");
+                break;
+
+            }
+
+            users[id].character =
+                character;
+
+            if(
+                !users[id].ownedCharacters
+                .includes(character)
+            ){
+
+                users[id].ownedCharacters
+                    .push(character);
+
+            }
+
+            adminPrint(
+                `${id} character = ${character}`
+            );
+
+        }break;
+
+
+        case "RESETPLAYER":{
+
+            const id =
+                normalizeId(parts[0]);
+
+            if(!users[id]){
+
+                adminPrint("Player not found.");
+                break;
+
+            }
+
+            users[id].coins = 100;
+            users[id].bestScore = 0;
+            users[id].score = 0;
+            users[id].xp = 0;
+            users[id].level = 1;
+            users[id].wave = 1;
+            users[id].weapon = "pistol";
+            users[id].character = "civilian";
+            users[id].ownedWeapons = ["pistol"];
+            users[id].ownedCharacters = ["civilian"];
+            users[id].upgrades = {};
+            users[id].kills = 0;
+            users[id].missionIndex = 0;
+            users[id].missionProgress = 0;
+
+            adminPrint(
+                `${id} reset.`
+            );
+
+        }break;
+
+
+        case "LIST":{
+
+            const ids =
+                Object.keys(users);
+
+            adminPrint(
+                ids.length
+                ? ids.join("\n")
+                : "No users."
+            );
+
+        }break;
+
+
+        default:
+
+            adminPrint(
+                "Unknown command. Type HELP."
+            );
+
+    }
+
+    saveUsers(users);
+
+    if(users[currentUser.id]){
+
+        currentUser =
+            users[currentUser.id];
+
+        saveCurrent();
+
+        updateHome();
+
+    }
+
+}
+
+
+/* =========================================================
+   INITIAL UI
+========================================================= */
+
+updateLeaderboard();
+
+</script>
+
+</body>
+</html>
