@@ -9,70 +9,22 @@ const WZ = window.WZ, A = WZ.ART;
    ASSET LOADER
 --------------------------------------------------------- */
 const IMG = {};
-function removeWhiteBackground(source){
-    const c = document.createElement("canvas");
-    c.width = source.width; c.height = source.height;
-    const g = c.getContext("2d", { willReadFrequently: true });
-    g.drawImage(source, 0, 0);
-    const pixels = g.getImageData(0, 0, c.width, c.height);
-    const d = pixels.data, w = c.width, h = c.height;
-    const seen = new Uint8Array(w * h), queue = new Int32Array(w * h);
-    const nearWhite = i => Math.min(d[i], d[i+1], d[i+2]) > 145 &&
-        Math.max(d[i], d[i+1], d[i+2]) - Math.min(d[i], d[i+1], d[i+2]) < 48;
-    let head = 0, tail = 0;
-    const add = p => {
-        if(p < 0 || p >= w*h || seen[p]) return;
-        const i = p * 4;
-        if(nearWhite(i)){ seen[p] = 1; queue[tail++] = p; }
-    };
-    for(let x=0;x<w;x++){ add(x); add((h-1)*w+x); }
-    for(let y=1;y<h-1;y++){ add(y*w); add(y*w+w-1); }
-    while(head < tail){
-        const p = queue[head++], x = p % w, y = (p / w) | 0;
-        d[p*4+3] = 0;
-        if(x) add(p-1); if(x+1<w) add(p+1);
-        if(y) add(p-w); if(y+1<h) add(p+w);
-    }
-    g.putImageData(pixels, 0, 0);
-    return c;
-}
 WZ.assets = {
     img: k => IMG[k],
     list(){
         const l = [];
         Object.keys(A.characters).forEach(c => ["body", "hands", "full"].forEach(p =>
             l.push([`${c}_${p}`, `assets/characters/${c}_${p}.webp`])));
-        l.push(["void_reaper_full", "Gemini_Generated_Image_5boln25boln25bol.png"]);
-        l.push(["doom_launcher_full", "assets/Doom%20Launcher.webp"]);
-        Object.keys(A.guns).forEach(g => l.push([g, g === "shotgun_kitsune" ? "assets/guns/shotgun_kitsune.png" : `assets/guns/${g}.webp`]));
+        Object.keys(A.guns).forEach(g => l.push([g, `assets/guns/${g}.webp`]));
         return l;
     },
     load(onProgress){
         const items = this.list(); let done = 0;
         return Promise.all(items.map(([key, src]) => new Promise(res => {
             const im = new Image();
-            let settled = false;
-            const finish = () => {
-                if(settled) return;
-                settled = true;
-                clearTimeout(fallback);
-                try{
-                    IMG[key] = im.naturalWidth
-                        ? ((key === "void_reaper_full" || key === "doom_launcher_full") ? removeWhiteBackground(im) : im)
-                        : null;
-                }catch(err){
-                    console.warn("Asset processing skipped:", src, err);
-                    IMG[key] = null;
-                }
-                done++;
-                onProgress && onProgress(done / items.length);
-                res();
-            };
-            const fallback = setTimeout(finish, 12000);
-            im.onload = finish;
-            im.onerror = finish;
+            im.onload = im.onerror = () => { IMG[key] = im.naturalWidth ? im : null; done++; onProgress && onProgress(done / items.length); res(); };
             im.src = src;
-        }))).then(() => {});
+        })));
     }
 };
 
@@ -101,8 +53,7 @@ WZ.tinted = tinted;
          hurt (0..1), squash }
 --------------------------------------------------------- */
 function geometry(o){
-    const artChar = o.char === "void_reaper" ? "hitman" : o.char;
-    const cm = A.characters[artChar], gm = A.guns[o.skin];
+    const cm = A.characters[o.char], gm = A.guns[o.skin];
     const k = o.h / cm.h, bob = o.bob || 0;
     const f = o.facing;
     const toWorld = (sx, sy) => ({ x: o.x + f * (sx - cm.pivotX) * k, y: o.y + bob + (sy - cm.feetY) * k });
@@ -131,29 +82,9 @@ function geometry(o){
 }
 
 function drawFighter(ctx, o){
-    // Admin weapons may not have a regular body/hand anchor in art-meta.
-    // Use a safe standard anchor for aiming math so the custom full-body sprite still renders.
-    const safeSkin = A.guns[o.skin] ? o.skin : (A.guns.pistol_std ? "pistol_std" : Object.keys(A.guns)[0]);
-    const G = geometry({ ...o, skin: safeSkin });
-    if(o.char === "void_reaper" && IMG.void_reaper_full){
-        // This artwork already includes the Doom Launcher in Soul Reaper's hands.
-        // Draw it as one complete transparent sprite, anchored at the player's feet.
-        const im = IMG.void_reaper_full, h = o.h * 1.16, w = h * (im.width / im.height);
-        ctx.save();
-        ctx.globalAlpha = o.hurt > 0 ? 0.8 : 1;
-        ctx.fillStyle = "rgba(0,0,0,.38)";
-        ctx.beginPath(); ctx.ellipse(o.x, o.y - 1, h * .22, h * .045, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.translate(o.x, o.y + (o.bob || 0));
-        // The supplied Soul Reaper artwork (including the launcher) points left.
-        // Keep it unflipped when facing left; mirror only when facing right.
-        ctx.scale(o.facing > 0 ? -1 : 1, 1);
-        ctx.drawImage(im, -w / 2, -h, w, h);
-        ctx.restore();
-        return G;
-    }
+    const G = geometry(o);
     const { k, cm, gm } = G;
-    const artChar = o.char === "void_reaper" ? "hitman" : o.char;
-    const body = IMG[artChar + "_body"], hands = IMG[artChar + "_hands"], gun = IMG[o.skin];
+    const body = IMG[o.char + "_body"], hands = IMG[o.char + "_hands"], gun = IMG[o.skin];
     if(!body) return G;
 
     // ground shadow
@@ -169,7 +100,7 @@ function drawFighter(ctx, o){
     ctx.drawImage(body, -cm.pivotX, -cm.feetY);
     if(o.hurt > 0){
         ctx.globalAlpha = Math.min(.65, o.hurt);
-        ctx.drawImage(tinted(artChar + "_body_red", body, "#ff2a2a"), -cm.pivotX, -cm.feetY);
+        ctx.drawImage(tinted(o.char + "_body_red", body, "#ff2a2a"), -cm.pivotX, -cm.feetY);
         ctx.globalAlpha = 1;
     }
     // gun sits between body and gloves so the fingers wrap around the grip
@@ -185,7 +116,7 @@ function drawFighter(ctx, o){
         ctx.drawImage(hands, -cm.pivotX, -cm.feetY);
         if(o.hurt > 0){
             ctx.globalAlpha = Math.min(.65, o.hurt);
-            ctx.drawImage(tinted(artChar + "_hands_red", hands, "#ff2a2a"), -cm.pivotX, -cm.feetY);
+            ctx.drawImage(tinted(o.char + "_hands_red", hands, "#ff2a2a"), -cm.pivotX, -cm.feetY);
             ctx.globalAlpha = 1;
         }
     }
@@ -204,9 +135,8 @@ function drawPreview(canvas, char, skin, opt){
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const isSoulReaper = char === "void_reaper";
-    const ch = h * (isSoulReaper ? 0.76 : (opt.fill || .94));
-    drawFighter(ctx, { char, skin, x: w * (isSoulReaper ? 0.5 : (opt.px || .36)), y: h * 0.97, h: ch, facing: isSoulReaper ? -1 : 1, aim: opt.aim ?? -0.03, bob: opt.bob || 0 });
+    const ch = h * (opt.fill || .94);
+    drawFighter(ctx, { char, skin, x: w * (opt.px || .36), y: h * .97, h: ch, facing: 1, aim: opt.aim || -0.03, bob: opt.bob || 0 });
 }
 
 WZ.fighter = { geometry, draw: drawFighter, preview: drawPreview };

@@ -46,75 +46,64 @@
 <!-- ======================= HOME ======================= -->
 <section id="home" class="screen hidden">
     <header class="topbar">
-        <div class="logo small">WAR<span>ZONE</span></div>
         <div class="chips">
             <div class="chip gold"><i>🪙</i><b id="coinsView">0</b></div>
+            <div class="chip candy" title="Candy cones"><i>🍬</i><b id="candyView">0</b></div>
             <div class="chip"><i>⭐</i><b>LV <span id="levelView">1</span></b></div>
-            <button id="settingsBtn" class="iconBtn" aria-label="Settings">⚙</button>
-            <button id="logoutBtn" class="iconBtn" aria-label="Logout">⏻</button>
         </div>
     </header>
 
     <main class="homeGrid">
-        <aside class="panel">
-            <h3>PLAYER</h3>
-            <div class="pName" id="playerNameView">-</div>
-            <div class="tiny" id="titleView" style="cursor:pointer;color:var(--gold);letter-spacing:1px;margin-bottom:6px"></div>
-            <div class="xpBar"><div id="xpFill"></div></div>
-            <div class="tiny muted" id="xpText"></div>
-            <div class="rankPanel" id="rankView"><b>RANK MODE LOCKED</b><span>Reach Level 50 to unlock</span></div>
-            <div class="stat"><span>BEST SCORE</span><b id="bestView">0</b></div>
-            <div class="stat"><span>BEST WAVE</span><b id="waveView">1</b></div>
-            <div class="stat"><span>TOTAL KILLS</span><b id="killsView">0</b></div>
-            <h3 style="margin-top:14px">MISSION</h3>
-            <div id="missionMini" class="missionMini"></div>
+        <aside class="leftCol">
+            <img class="homeLogoImg" src="assets/lobby/logo.webp" alt="WAR ZONE">
+            <div class="menuList">
+                <button id="shopBtn">SHOP</button>
+                <button id="missionsBtn">MISSIONS</button>
+                <button id="rankBtn">RANK</button>
+                <button id="settingsBtn">SETTINGS</button>
+                <button id="menuBtn">MENU</button>
+                <button id="logoutBtn" class="hidden" aria-hidden="true" tabindex="-1">EXIT</button>
+                <button id="multiBtn" class="hidden" aria-hidden="true" tabindex="-1">ONLINE</button>
+                <button id="giftBtn" class="hidden" aria-hidden="true" tabindex="-1">GIFT</button>
+                <button id="rewardBtn" class="hidden" aria-hidden="true" tabindex="-1">DAILY</button>
+                <button id="helpBtn" class="hidden" aria-hidden="true" tabindex="-1">HELP</button>
+                <button id="adminBtn" class="hidden">ADMIN</button>
+            </div>
+            <div class="panel playerPanel">
+                <h3>PLAYER</h3>
+                <div class="pName" id="playerNameView">-</div>
+                <div class="tiny" id="titleView" style="cursor:pointer;color:var(--gold);letter-spacing:1px;margin-bottom:6px"></div>
+                <div class="xpBar"><div id="xpFill"></div></div>
+                <div class="tiny muted" id="xpText"></div>
+                <div class="stat"><span>BEST SCORE</span><b id="bestView">0</b></div>
+                <div class="stat"><span>BEST WAVE</span><b id="waveView">1</b></div>
+                <div class="stat"><span>TOTAL KILLS</span><b id="killsView">0</b></div>
+                <div id="missionMini" class="missionMini"></div>
+            </div>
         </aside>
 
         <div class="heroCol">
-            <div class="heroStage christmasStage">
-                <div class="xmas3d-scene" aria-hidden="true">
-                    <div class="xmas-sky"></div>
-                    <div class="xmas-moon"></div>
-                    <div class="xmas-mountains"></div>
-                    <div class="xmas-pine pine-back pine-left"></div>
-                    <div class="xmas-pine pine-back pine-right"></div>
-                    <div class="xmas-cabin"><i></i><b></b></div>
-                    <div class="xmas-tree">
-                        <i class="tree-star">★</i><i class="tree-layer layer-one"></i>
-                        <i class="tree-layer layer-two"></i><i class="tree-layer layer-three"></i>
-                        <i class="tree-trunk"></i><i class="tree-lights"></i>
-                    </div>
-                    <div class="xmas-ground"></div>
-                    <div class="xmas-present present-one"><i></i></div>
-                    <div class="xmas-present present-two"><i></i></div>
-                    <div class="xmas-present present-three"><i></i></div>
-                    <div class="xmas-snow"></div>
-                    <div class="xmas-event-sign"><span>SEASON EVENT</span><b>CHRISTMAS CHAOS</b><small>14–25 DECEMBER · LIVE NOW</small></div>
-                </div>
-                <canvas id="heroCanvas"></canvas>
-                <div class="heroInfo">
-                    <div class="heroName" id="heroName">CIVILIAN</div>
-                    <div class="heroGun" id="heroGun">PISTOL</div>
-                </div>
+            <img class="eventBannerImg" id="eventBanner" src="assets/lobby/banner.webp" alt="Christmas Chaos event" role="button" tabindex="0">
+            <button id="eventsBtn" class="hidden" aria-hidden="true" tabindex="-1">EVENTS</button>
+            <div class="heroInfo">
+                <div class="heroName" id="heroName">CIVILIAN</div>
+                <div class="heroGun" id="heroGun">PISTOL</div>
+                <canvas id="heroCanvas" class="hidden"></canvas>
             </div>
-            <button id="playBtn" class="primary play">▶ PLAY</button>
-            <div class="navRow">
-                <button id="shopBtn">🛒 SHOP</button>
-                <button id="missionsBtn">🎯 MISSIONS</button>
-                <button id="mapsBtn">🗺 MAPS</button>
-                <button id="eventsBtn">🎄 EVENTS</button>
-                <button id="rewardBtn">🎁 DAILY</button>
-                <button id="redeemBtn">🎟 REDEEM CODE</button>
-                <button id="giftBtn">💝 GIFT</button>
-                <button id="multiBtn">🌐 ONLINE</button>
-                <button id="helpBtn">❓ HELP</button>
-                <button id="adminBtn" class="hidden">🛠 ADMIN</button>
+            <div class="mapCard">
+                <div class="mapPick">
+                    <button id="mapPrev" class="mapArrow" aria-label="Previous map">‹</button>
+                    <div class="mapName" id="mapNameBtn" role="button" tabindex="0"><span>BATTLE MAP</span><b id="battleMapName">CITY RUINS</b></div>
+                    <button id="mapNext" class="mapArrow" aria-label="Next map">›</button>
+                </div>
+                <button id="playBtn" class="battlePlay">PLAY ››</button>
             </div>
+            <button id="mapsBtn" class="hidden" aria-hidden="true" tabindex="-1">MAPS</button>
         </div>
 
         <aside class="panel">
-            <h3>GLOBAL LEADERBOARD <span class="tiny muted">(all devices)</span></h3>
-            <div id="boardList"></div>
+            <h3 id="boardTitle">LEADERBOARD <span class="tiny muted">(this device)</span></h3>
+            <div id="boardList" class="boardScroll"></div>
         </aside>
     </main>
 </section>
@@ -129,7 +118,6 @@
         <div class="hudBox tr"><span>WAVE</span><b id="hudWave">1</b></div>
         <div class="hudBox tc"><span>🪙</span><b id="hudCoins">0</b></div>
         <button id="pauseBtn" class="pauseBtn" aria-label="Pause">❚❚</button>
-        <button id="gameAdminBtn" class="gameAdminBtn hidden">ADMIN</button>
 
         <div class="hpBox">
             <div class="hpText" id="hpText">HEALTH 100/100</div>
@@ -155,6 +143,8 @@
 
     <div id="stickL" class="stick"><div class="ring"></div><div class="knob"></div></div>
     <div id="stickR" class="stick aim"><div class="ring"></div><div class="knob"></div></div>
+    <div id="joyBase" class="joyBase"><div id="joyKnob" class="joyKnob"></div></div>
+    <button id="fireBtn" class="fireBtn" aria-label="Fire">FIRE</button>
     <div id="banner"></div>
     <div id="hurtFx"></div>
 
@@ -201,13 +191,13 @@
 </div>
 <div id="toast"></div>
 
-<script src="js/art-meta.js?v=3"></script>
-<script src="js/config.js?v=3"></script>
+<script src="js/art-meta.js"></script>
+<script src="js/config.js"></script>
 <script src="js/core.js"></script>
-<script src="js/sprites.js?v=3"></script>
+<script src="js/sprites.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/game.js"></script>
-<script src="js/ui.js?v=3"></script>
+<script src="js/ui.js"></script>
 <script src="js/online.js"></script>
 <script src="js/main.js"></script>
 </body>

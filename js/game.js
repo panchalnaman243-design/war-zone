@@ -10,6 +10,8 @@ const rand = WZ.rand, clamp = WZ.clamp;
 
 let canvas, ctx, section;
 let W = 0, H = 0, dpr = 1, S = 1, charH = 160;
+let fireHeld = false;                    // FIRE button held
+const PLAYER_SCALE = 2;                  // player sprite drawn a little larger (hit distances stay the same)
 let raf = 0, lastT = 0, running = false, paused = false, ended = false;
 let bgCanvas = null;
 const keys = {};
@@ -55,6 +57,27 @@ function drawDecor(g, kind, P){
             for(let x = 0; x <= W; x += 16){ g.lineTo(x, base + Math.sin(x / (120 * S) + k * 1.7) * 18 * S); }
             g.lineTo(W, H); g.closePath(); g.globalAlpha = .55 - k * .12; g.fill(); g.globalAlpha = 1;
         }
+    } else if(kind === "snow"){
+        // snowy pines
+        for(let x = 40 * S, i = 0; x < W; x += 130 * S, i++){
+            const y = H * (.3 + ((i * 29) % 7) / 100), h = (80 + (i % 3) * 18) * S;
+            g.fillStyle = "#1f5a3a"; g.globalAlpha = .8;
+            g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 30 * S, y); g.lineTo(x + 30 * S, y); g.closePath(); g.fill();
+            g.fillStyle = "#f2faff"; g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 14 * S, y - h * .55); g.lineTo(x + 14 * S, y - h * .55); g.closePath(); g.fill();
+            g.fillStyle = "#6b4a2b"; g.fillRect(x - 3 * S, y, 6 * S, 10 * S); g.globalAlpha = 1;
+        }
+        // decorated Christmas tree in the middle
+        const tx = W * .5, ty = H * .62, th = 150 * S;
+        g.fillStyle = "#14502f"; g.beginPath(); g.moveTo(tx, ty - th); g.lineTo(tx - 46 * S, ty); g.lineTo(tx + 46 * S, ty); g.closePath(); g.fill();
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(tx, ty - th - 6 * S, 7 * S, 0, Math.PI * 2); g.fill();
+        const lights = ["#ff4d5e", "#ffd23f", "#4dd2ff", "#ff7ad9"];
+        for(let k = 0; k < 14; k++){ g.fillStyle = lights[k % 4]; g.beginPath(); g.arc(tx + Math.cos(k * 2.3) * 28 * S, ty - th * .2 + ((k * 37) % 90) * S * .9 - 45 * S, 3.5 * S, 0, Math.PI * 2); g.fill(); }
+        // gift boxes along the ground
+        for(let x = 20 * S, i = 0; x < W; x += 56 * S, i++){
+            g.fillStyle = i % 2 ? "#c81e2c" : "#1f9d55";
+            g.fillRect(x, H * .9, 36 * S, 26 * S);
+            g.fillStyle = "#ffd23f"; g.fillRect(x + 15 * S, H * .9, 6 * S, 26 * S);
+        }
     } else if(kind === "tombs"){
         for(let x = 30 * S, i = 0; x < W; x += 110 * S, i++){
             const y = H * (.32 + ((i * 37) % 9) / 100);
@@ -67,6 +90,18 @@ function drawDecor(g, kind, P){
     }
 }
 
+/* artwork backgrounds (maps with an `image`): loaded once, then the arena is rebuilt when it arrives */
+const mapImgs = {};
+function mapImage(src){
+    if(!mapImgs[src]){
+        const im = new Image();
+        im.onload = () => { if(G && G.map && G.map.image === src && running) buildBackground(); };
+        im.src = src; mapImgs[src] = im;
+    }
+    const im = mapImgs[src];
+    return im.complete && im.naturalWidth ? im : null;
+}
+
 function buildBackground(){
     const M = (G && G.map) || WZ.MAPS.city, P = M.bg;
     bgCanvas = document.createElement("canvas");
@@ -76,6 +111,18 @@ function buildBackground(){
     const gr = g.createRadialGradient(W * .5, H * .55, 20, W * .5, H * .55, Math.max(W, H) * .75);
     gr.addColorStop(0, P.c1); gr.addColorStop(.55, P.c2); gr.addColorStop(1, P.c3);
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const art = M.image ? mapImage(M.image) : null;
+    if(art){
+        // artwork arena: cover the screen, light tint for readability, then the vignette
+        const s = Math.max(W / art.naturalWidth, H / art.naturalHeight);
+        const dw = art.naturalWidth * s, dh = art.naturalHeight * s;
+        g.drawImage(art, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        g.fillStyle = `rgba(0,10,20,${M.dim ?? .18})`; g.fillRect(0, 0, W, H);
+        const v2 = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .8);
+        v2.addColorStop(0, "rgba(0,0,0,0)"); v2.addColorStop(1, "rgba(0,0,0,.55)");
+        g.fillStyle = v2; g.fillRect(0, 0, W, H);
+        return;
+    }
     // perspective-ish floor grid
     g.strokeStyle = P.grid; g.lineWidth = 1;
     const gy0 = H * .22;
@@ -130,10 +177,10 @@ function initOnce(){
             return;
         }
         WZ.isTouch = true;
-        const s = x < W * .5 ? stick.aim : stick.move;
+        const s = x < W * .5 ? stick.move : stick.aim;
         if(s.id !== null) return;
         s.id = e.pointerId; s.ox = s.x = x; s.oy = s.y = y;
-        showStick(s === stick.move ? "stickR" : "stickL", x, y, 0, 0);
+        showStick(s === stick.move ? "stickL" : "stickR", x, y, 0, 0);
         if(s === stick.aim) s.active = false;
     });
     layer.addEventListener("pointermove", e => {
@@ -147,14 +194,14 @@ function initOnce(){
             let dx = x - s.ox, dy = y - s.oy; const d = Math.hypot(dx, dy);
             if(d > STICK_R){ dx = dx / d * STICK_R; dy = dy / d * STICK_R; }
             if(key === "aim") s.active = d > STICK_R * .28;
-            showStick(key === "move" ? "stickR" : "stickL", s.ox, s.oy, dx, dy);
+            showStick(key === "move" ? "stickL" : "stickR", s.ox, s.oy, dx, dy);
         }
     });
     const up = e => {
         if(e.pointerType === "mouse"){ if(e.button === 0) mouse.down = false; return; }
         for(const key of ["move", "aim"]){
             const s = stick[key];
-            if(s.id === e.pointerId){ s.id = null; s.active = false; hideStick(key === "move" ? "stickR" : "stickL"); }
+            if(s.id === e.pointerId){ s.id = null; s.active = false; hideStick(key === "move" ? "stickL" : "stickR"); }
         }
     };
     layer.addEventListener("pointerup", up);
@@ -164,6 +211,16 @@ function initOnce(){
     $("serumBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); drinkSerum(); });
     $("reloadBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); startReload(); });
     $("pauseBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); pause(); });
+    const fb = $("fireBtn");
+    fb.addEventListener("pointerdown", e => {
+        e.stopPropagation(); e.preventDefault();
+        if(!running || paused) return;
+        WZ.isTouch = true; fireHeld = true; fb.classList.add("on");
+        try{ fb.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    const fireUp = e => { e.stopPropagation(); fireHeld = false; fb.classList.remove("on"); };
+    fb.addEventListener("pointerup", fireUp);
+    fb.addEventListener("pointercancel", fireUp);
     $("resumeBtn").onclick = () => resume();
     $("pauseSettingsBtn").onclick = () => WZ.ui && WZ.ui.openSettings();
     $("quitBtn").onclick = () => quit();
@@ -172,21 +229,29 @@ function initOnce(){
 }
 
 function showStick(id, ox, oy, dx, dy){
+    if(id === "stickL"){ $("joyKnob").style.transform = `translate(${dx * .6}px,${dy * .6}px)`; return; }   // fixed joystick knob
     const el = $(id); el.classList.add("on");
     el.style.left = ox + "px"; el.style.top = oy + "px";
     el.querySelector(".knob").style.transform = `translate(${dx}px,${dy}px)`;
 }
-function hideStick(id){ $(id).classList.remove("on"); }
+function hideStick(id){
+    if(id === "stickL"){ $("joyKnob").style.transform = "translate(0px,0px)"; return; }
+    $(id).classList.remove("on");
+}
+function nearestZombie(p){
+    let best = null, bd = Infinity;
+    for(const z of G.zombies){ if(z.dying) continue; const d = Math.hypot(z.x - p.x, z.y - p.y); if(d < bd){ bd = d; best = z; } }
+    return best;
+}
 
 /* ---------------------------------------------------------
    RUN LIFECYCLE
 --------------------------------------------------------- */
 function start(user, online){
     initOnce();
-    const ch = WZ.CHARACTERS[user.character] || WZ.CHARACTERS.civilian;
-    const wp = WZ.ADMIN_WEAPONS[user.weapon] || WZ.WEAPONS[user.weapon] || WZ.WEAPONS.pistol;
+    const ch = WZ.CHARACTERS[user.character], wp = WZ.WEAPONS[user.weapon];
     G = {
-        user, ch, wp, skin: user.weapon === "doom_launcher" ? "lmg_phoenix" : WZ.activeSkin(user), time: 0,
+        user, ch, wp, skin: WZ.activeSkin(user), time: 0,
         score: 0, wave: 1, killsWave: 0, spawned: 0, need: 0, kills: 0, coinsEarned: 0,
         zombies: [], bullets: [], pickups: [],
         spawnT: 0, waveDelay: 0, bannerT: 0,
@@ -200,21 +265,17 @@ function start(user, online){
         puzzlePending: false, puzzleDone: false
     };
     G.map = WZ.MAPS[user.currentMap] || WZ.MAPS.city;
-    G.online = online ? { code: online.code, playerId: online.playerId, account:online.account, lastMove: 0, hp: undefined, hasState:false } : null;
-    G.rankMode = !G.online && WZ.safeInt(user.level, 1) >= 50;
-    G.rankMatchBonusPaid = false;
-    if(G.rankMode) banner("RANK MODE · ENEMY HEALTH x2");
-    G.duel = !!(online && online.duel); G.onlineWallet = online && Number(online.wallet) || 0; G.duelWins = [];
+    G.online = online ? { code: online.code, playerId: online.playerId, lastMove: 0, hp: undefined } : null;
     G.remote = [];
-    G.maxHp = user.character === "void_reaper" ? 99999 : (G.online ? 100 : ch.health + upg("iron_heart") * 10);   // online: server uses 100 hp
+    G.maxHp = G.online ? 100 : ch.health + upg("iron_heart") * 10;   // online: server uses 100 hp
     G.hp = G.maxHp;
     G.mag = wp.mag + upg("ammo_core") * 2;
     G.ammo = G.mag; G.reserve = wp.reserve;
-    G.dmgMul = (user.character === "void_reaper" ? 10 : ch.damage) * (1 + upg("dead_eye") * .05 + upg("war_engine") * .03);
-    G.fireDelay = (user.weapon === "doom_launcher" ? 90 : wp.fireRate / (1 + upg("rapid_core") * .05 + upg("war_engine") * .03));
-    G.moveSpeed = 5 * (user.character === "void_reaper" ? 2.5 : ch.speed) * (1 + upg("ghost_step") * .04);
+    G.dmgMul = ch.damage * (1 + upg("dead_eye") * .05 + upg("war_engine") * .03);
+    G.fireDelay = wp.fireRate / (1 + upg("rapid_core") * .05 + upg("war_engine") * .03);
+    G.moveSpeed = 5 * ch.speed * (1 + upg("ghost_step") * .04);
     G.armor = 1 - Math.min(.6, upg("steel_skin") * .04);
-    G.reloadMs = user.weapon === "doom_launcher" ? 1 : wp.reloadMs * ch.reload;
+    G.reloadMs = wp.reloadMs * ch.reload;
     G.scoreBonus = upg("hunter_mark") * 2;
 
     ended = false; paused = false; running = true;
@@ -227,10 +288,9 @@ function start(user, online){
     WZ.fx.reset();
     G.player = { x: W * .72, y: H * .64, facing: -1 };
     G.lastTarget = { x: W * .2, y: H * .55 };
-    $("hudGun").src = user.weapon === "doom_launcher" ? "assets/Doom%20Launcher.webp" : (G.skin === "shotgun_kitsune" ? "assets/guns/shotgun_kitsune.png" : `assets/guns/${G.skin}.webp`);
+    $("hudGun").src = `assets/guns/${G.skin}.webp`;
     $("hudGunName").textContent = wp.name;
-    if(G.duel){ G.wave = 1; G.need = 4; G.killsWave = 0; banner("ONLINE 1v1 · ROUND 1"); }
-    else beginWave(true);
+    beginWave(true);
     hud(true);
     lastT = performance.now();
     cancelAnimationFrame(raf);
@@ -238,7 +298,7 @@ function start(user, online){
 }
 
 function beginWave(first){
-    G.need = 4 + G.wave * 2;
+    G.need = G.wave === 1 ? 4 : 4 + G.wave * 2;      // wave 1 is a gentle start: 4 zombies
     G.killsWave = 0; G.spawned = 0; G.spawnT = 500;
     G.bossPending = G.wave % 5 === 0;
     banner(G.wave % 5 === 0 ? `WAVE ${G.wave}  -  BOSS!` : `WAVE ${G.wave}`);
@@ -253,7 +313,7 @@ function banner(text){
 function pause(){
     if(!running || paused || ended || (G && G.puzzlePending)) return;
     paused = true; cancelAnimationFrame(raf);
-    mouse.down = false; stick.move.id = stick.aim.id = null; stick.aim.active = false;
+    mouse.down = false; fireHeld = false; stick.move.id = stick.aim.id = null; stick.aim.active = false;
     hideStick("stickL"); hideStick("stickR");
     $("pauseOverlay").classList.remove("hidden");
 }
@@ -263,9 +323,9 @@ function resume(){
     WZ.ui && WZ.ui.closeModal && WZ.ui.closeModal();
     lastT = performance.now(); raf = requestAnimationFrame(loop);
 }
-function quit(){ if(G && G.duel){ WZ.online.send({ type:"DUEL_FORFEIT" }); exitToMenu(); return; } saveProgress(false); exitToMenu(); }
+function quit(){ saveProgress(false); exitToMenu(); }
 function exitToMenu(){
-    if(G && G.online){ if(!G.duel) WZ.online.send({ type: "LEAVE" }); G.online = null; G.duel = false; }
+    if(G && G.online){ WZ.online.send({ type: "LEAVE" }); G.online = null; }
     running = false; paused = false; cancelAnimationFrame(raf);
     ["pauseOverlay", "overOverlay"].forEach(i => $(i).classList.add("hidden"));
     WZ.ui.showHome();
@@ -276,33 +336,28 @@ function saveProgress(dead){
     announceTitles(WZ.checkTitles(u));
     u.score = G.score;
     u.bestScore = Math.max(u.bestScore, G.score);
+    u.event.matches++; u.event.wave = Math.max(u.event.wave, G.wave);
     u.wave = Math.max(u.wave, G.wave);
     u.xp += G.wave * 10 + Math.floor(G.score / 50);
-    if(G.rankMode && !G.rankMatchBonusPaid){ u.rankXp = WZ.safeInt(u.rankXp) + 50; G.rankMatchBonusPaid = true; WZ.ui.refreshRank && WZ.ui.refreshRank(); }
     WZ.ui.levelCheck(u);
     WZ.ui.saveUser(u);
 }
 
 function gameOver(){
     if(ended) return;
-    ended = true; running = false; paused = false;
-    cancelAnimationFrame(raf);
-    mouse.down = false;
-    for(const k in keys) keys[k] = false;
-    stick.move.id = stick.aim.id = null; stick.aim.active = false;
-    hideStick("stickL"); hideStick("stickR");
-    stopAllTimers();
-    $("pauseOverlay").classList.add("hidden");
-    $("puzzleOverlay").classList.add("hidden");
+    ended = true; running = false;
+    WZ.sfx.over(); WZ.haptic(120);
+    saveProgress(true);
     $("overScore").textContent = WZ.fmt(G.score);
     $("overBest").textContent = WZ.fmt(G.user.bestScore);
     $("overWave").textContent = G.wave;
     $("overKills").textContent = G.kills;
     $("overCoins").textContent = G.coinsEarned;
-    // Keep the player on the game screen and show the results immediately.
-    $("overOverlay").classList.remove("hidden");
-    WZ.sfx.over(); WZ.haptic(120);
-    saveProgress(true);
+    setTimeout(() => $("overOverlay").classList.remove("hidden"), 700);
+    // keep rendering the death scene for a moment
+    const t0 = performance.now();
+    const tail = () => { if(performance.now() - t0 < 900){ render(); requestAnimationFrame(tail); } };
+    tail();
 }
 
 function announceTitles(list){
@@ -441,7 +496,7 @@ function showPuzzle(){
     overlay.classList.remove("hidden");
     // drop held keys / touch sticks so the player does not drift while solving
     for(const k in keys) keys[k] = false;
-    mouse.down = false; stick.move.id = stick.aim.id = null; stick.aim.active = false;
+    mouse.down = false; fireHeld = false; stick.move.id = stick.aim.id = null; stick.aim.active = false;
     hideStick("stickL"); hideStick("stickR");
     const pool = (G.map && G.map.puzzles) || PUZZLE_TYPES;   // each arena has its own puzzle set
     const type = pool[WZ.randInt(0, pool.length - 1)];
@@ -756,9 +811,6 @@ function loop(t){
     if(dt > 50) dt = 50;
     G.time += dt;
     update(dt, dt / 16.667);
-    // Damage can end the run inside update(); never render or schedule another
-    // gameplay frame after game-over has stopped the run.
-    if(!running || paused || ended) return;
     render();
     raf = requestAnimationFrame(loop);
 }
@@ -792,12 +844,18 @@ function update(dt, f){
 
     /* ---- aim target & facing ---- */
     let target = null, firing = false;
-    const geo0 = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH, facing: P.facing, aim: P.facing > 0 ? 0 : Math.PI, bob: bobPx });
+    const geo0 = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH * PLAYER_SCALE, facing: P.facing, aim: P.facing > 0 ? 0 : Math.PI, bob: bobPx });
     const pivot = geo0.anchor;
     if(stick.aim.id !== null && stick.aim.active){
         let dx = stick.aim.x - stick.aim.ox, dy = stick.aim.y - stick.aim.oy;
         let a = Math.atan2(dy, dx);
         if(G.aimAssist) a = assistAngle(pivot, a);
+        target = { x: pivot.x + Math.cos(a) * 420, y: pivot.y + Math.sin(a) * 420 };
+        firing = true;
+    }else if(fireHeld){
+        // FIRE button held: shoot at the nearest zombie (drag the right side to aim by hand instead)
+        const z = nearestZombie(pivot);
+        const a = z ? Math.atan2(z.y - pivot.y, z.x - pivot.x) : (P.facing > 0 ? 0 : Math.PI);
         target = { x: pivot.x + Math.cos(a) * 420, y: pivot.y + Math.sin(a) * 420 };
         firing = true;
     }else if(WZ.isTouch && !mouse.has){
@@ -834,7 +892,7 @@ function update(dt, f){
     G.squash *= Math.pow(.86, f); G.flashT = Math.max(0, G.flashT - dt); G.hurtT = Math.max(0, G.hurtT - dt);
     G.noAmmoT = Math.max(0, G.noAmmoT - dt);
     const aimOverride = G.reloading ? (P.facing > 0 ? .75 : Math.PI - .75) : null;
-    const geo = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH, facing: P.facing,
+    const geo = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH * PLAYER_SCALE, facing: P.facing,
         target, aim: aimOverride, recoil: G.recoil, bob: bobPx });
     G.geo = geo; G.bobPx = bobPx;
     if(firing && !G.reloading) shoot(geo, target);
@@ -881,7 +939,6 @@ function update(dt, f){
             const reward = WZ.randInt(CFG.ECONOMY.waveCoinsMin, CFG.ECONOMY.waveCoinsMax);
             G.user.coins += reward; G.coinsEarned += reward;
             G.user.wave = Math.max(G.user.wave, G.wave + 1);
-            if(G.rankMode){ G.user.rankXp = WZ.safeInt(G.user.rankXp) + 12; WZ.ui.refreshRank && WZ.ui.refreshRank(); }
             G.wave++;
             G.reserve += Math.floor(G.wp.reserve * .3);
             G.hp = Math.min(G.maxHp, G.hp + Math.ceil(G.maxHp * .12));
@@ -924,17 +981,17 @@ function shoot(geo, target){
         return;
     }
     const wp = G.wp, P = G.player;
-    G.ammo--; G.nextShot = now + G.fireDelay; hud();
+    G.ammo--; G.nextShot = now + G.fireDelay;
     // muzzle at rest (without recoil offset) so recoil never bends aim
-    const g0 = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH, facing: P.facing, target, recoil: 0, bob: G.bobPx });
+    const g0 = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH * PLAYER_SCALE, facing: P.facing, target, recoil: 0, bob: G.bobPx });
     const m = g0.muzzle;
     let ang = Math.hypot(target.x - m.x, target.y - m.y) > 70 ? Math.atan2(target.y - m.y, target.x - m.x) : g0.barrel;
     const dmg = wp.damage * G.dmgMul;
-    if(G.online) WZ.online.send({ type: "FIRE", angle: ang, x: toNetX(m.x), y: toNetY(m.y), weapon: wp.id });
+    if(G.online) WZ.online.send({ type: "FIRE", angle: ang });
     for(let i = 0; i < (G.online ? 0 : wp.pellets); i++){
         const sp = wp.pellets > 1 ? ((i / (wp.pellets - 1)) - .5) * wp.spread + (Math.random() - .5) * wp.spread * .3 : (Math.random() - .5) * wp.spread;
         const a = ang + sp, v = wp.speed * S * (wp.pellets > 1 ? rand(.85, 1.1) : 1);
-        G.bullets.push({ x: m.x, y: m.y, px: m.x, py: m.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a, dmg, pierce: wp.pierce, hit: new Set(), life: 0, tr: wp.id === "sniper" ? 90 : 46, explosive: !!wp.explosive, blastRadius: wp.blastRadius || 0 });
+        G.bullets.push({ x: m.x, y: m.y, px: m.x, py: m.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a, dmg, pierce: wp.pierce, hit: new Set(), life: 0, tr: wp.id === "sniper" ? 90 : 46 });
     }
     G.recoil = wp.recoil * S;
     G.squash = -.012 * (wp.recoil / 10);
@@ -961,7 +1018,6 @@ function updateBullets(f){
                 const cx = z.x, cy = z.y - z.h * .5, rx = z.h * .21 * z.bulk, ry = z.h * .5;
                 const nx = (b.x - cx) / rx, ny = (b.y - cy) / ry;
                 if(nx * nx + ny * ny <= 1){
-                    if(b.explosive){ explodeAt(b.x, b.y, b.dmg, b.blastRadius); dead = true; break; }
                     b.hit.add(z); hitZombie(z, b);
                     if(b.pierce > 0){ b.pierce--; b.dmg *= .75; }
                     else { dead = true; break; }
@@ -973,15 +1029,6 @@ function updateBullets(f){
     }
 }
 
-function explodeAt(x, y, damage, radius){
-    WZ.fx.text(x, y, "BOOM!", "#ff8a24", 34);
-    WZ.fx.blood(x, y, 24, 0, damage, true);
-    for(const z of G.zombies){
-        if(z.dying) continue;
-        const d = Math.hypot(z.x - x, (z.y - z.h * .5) - y);
-        if(d <= radius) dealDamage(z, damage * Math.max(.35, 1 - d / (radius * 1.5)), 0, x, y);
-    }
-}
 function hitZombie(z, b){
     const ang = Math.atan2(b.vy, b.vx);
     z.kx += Math.cos(ang) * G.wp.kb * S;
@@ -1011,12 +1058,6 @@ function killZombie(z, ang){
     const u = G.user;
     u.kills = (u.kills || 0) + 1;
     u.xp += CFG.ECONOMY.xpPerKill;
-    if(G.rankMode){
-        const rankReward = z.type === "boss" ? 25 : (z.type === "normal" ? 2 : 7);
-        u.rankXp = WZ.safeInt(u.rankXp) + rankReward;
-        WZ.ui.saveUser(u);
-        WZ.ui.refreshRank && WZ.ui.refreshRank();
-    }
     const m = WZ.MISSIONS[u.missionIndex % WZ.MISSIONS.length];
     if(m.type === "kills") u.missionProgress++;
     if(CFG.ECONOMY.coinPerKill){
@@ -1025,6 +1066,7 @@ function killZombie(z, ang){
         if(whole){ u.coins += whole; G.coinsEarned += whole; G.coinFrac -= whole; }
     }
     if(z.type === "boss"){ u.bossKills = (u.bossKills || 0) + 1; u.coins += 50; G.coinsEarned += 50; }
+    u.event.kills++;
     // wave 100 boss: 20% chance to drop a random serum into stock (if there is room)
     if(z.type === "boss" && G.wave === 100 && Math.random() < 0.2){
         if(G.stock.length < SERUM_STOCK_MAX){
@@ -1071,8 +1113,8 @@ function spawnLogic(dt){
     if(G.bossPending){ type = "boss"; G.bossPending = false; }
     const st = ZSTAT[type], w = G.wave;
     const baseHp = 35 + w * 9;
-    const hp = (type === "boss" ? 500 + w * 60 : baseHp * st.hp) * (G.rankMode ? 2 : 1);
-    const h = charH * st.size;
+    const hp = type === "boss" ? 500 + w * 60 : baseHp * st.hp;
+    const h = charH * PLAYER_SCALE * st.size / ZSTAT.normal.size;   // normal zombie = player height
     const variants = WZ.ZOMBIE_TYPES[type].shirts.length;
     G.zombies.push({
         type, variant: (Math.random() * variants) | 0, bulk: st.bulk,
@@ -1151,8 +1193,7 @@ function hurtPlayer(dmg){
 function hud(force){
     const h = G.hud, set = (k, v, fn) => { if(force || h[k] !== v){ h[k] = v; fn(v); } };
     set("score", G.score, v => $("hudScore").textContent = WZ.fmt(v));
-    const waveLabel = G.duel ? `R${G.wave} · ${(G.duelWins.find(p=>p.id===G.online.playerId)||{}).wins||0}-${(G.duelWins.find(p=>p.id!==G.online.playerId)||{}).wins||0}` : G.rankMode ? `RANK · ${G.wave}` : G.wave;
-    set("wave", waveLabel, v => $("hudWave").textContent = v);
+    set("wave", G.wave, v => $("hudWave").textContent = v);
     const hp = Math.max(0, Math.ceil(G.hp));
     set("hp", hp, v => {
         const p = Math.round(v / G.maxHp * 100);
@@ -1161,8 +1202,8 @@ function hud(force){
         bar.style.background = p > 55 ? "linear-gradient(90deg,#1fd67a,#4bf39a)" : p > 28 ? "linear-gradient(90deg,#e8a51a,#ffd45a)" : "linear-gradient(90deg,#d62a2a,#ff5a4d)";
     });
     set("ammo", G.ammo, v => $("ammoNow").textContent = v);
-    set("res", G.duel ? "AUTO" : G.reserve, v => $("ammoRes").textContent = G.duel ? "· AUTO" : "/ " + v);
-    set("coins", G.duel ? G.onlineWallet : G.user.coins, v => $("hudCoins").textContent = WZ.fmt(v));
+    set("res", G.reserve, v => $("ammoRes").textContent = "/ " + v);
+    set("coins", G.user.coins, v => $("hudCoins").textContent = WZ.fmt(v));
     set("power", `${Math.round(G.power)}|${G.stock.length}|${G.brewed.length}`, () => {
         $("powerFill").style.width = Math.round(G.power) + "%";
         $("powerText").textContent = G.brewed.length >= ELEM_ORDER.length ? "ALL 4 SERUMS BREWED"
@@ -1270,7 +1311,7 @@ function render(){
 function drawPlayer(){
     const P = G.player;
     const dead = G.hp <= 0;
-    const o = { char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH, facing: P.facing,
+    const o = { char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH * PLAYER_SCALE, facing: P.facing,
         target: G.target, aim: G.reloading ? (P.facing > 0 ? .75 : Math.PI - .75) : null,
         recoil: G.recoil, bob: G.bobPx || 0, squash: G.squash, hurt: G.hurtT / 260,
         tilt: dead ? P.facing * .5 : 0 };
@@ -1333,7 +1374,7 @@ function sendMove(){
 function newNetZombie(z){
     const type = z.type === "boss" ? "boss" : "normal";
     const shirts = WZ.ZOMBIE_TYPES[type].shirts.length;
-    return { id: z.id, type, variant: z.id % shirts, bulk: ZSTAT[type].bulk, h: charH * ZSTAT[type].size,
+    return { id: z.id, type, variant: z.id % shirts, bulk: ZSTAT[type].bulk, h: charH * PLAYER_SCALE * ZSTAT[type].size / ZSTAT.normal.size,
              x: 0, y: 0, hp: z.hp, maxhp: z.maxhp, dmg: 7, speed: 1, anim: Math.random() * 8,
              hit: 0, stagger: 0, kx: 0, atk: 0, atkCd: 0, face: 1, dying: false, dt: 0, wob: 0 };
 }
@@ -1342,9 +1383,7 @@ function newNetZombie(z){
 function onNet(s){
     if(!G || !G.online) return;
     const myId = G.online.playerId;
-    const previousRound = G.wave;
-    G.wave = s.round || s.wave || G.wave; G.need = s.maxRounds || s.need || 4; G.killsWave = s.killsWave || 0;
-    if(s.wins) G.duelWins = s.wins;
+    G.wave = s.wave; G.need = s.need; G.killsWave = s.killsWave;
     const me = s.players.find(p => p.id === myId);
     if(me){
         if(G.online.hp !== undefined && me.hp < G.online.hp){
@@ -1355,14 +1394,12 @@ function onNet(s){
         }
         G.online.hp = me.hp;
         G.hp = me.hp; G.ammo = me.ammo;
-        if(G.duel && (!G.online.hasState || s.round !== previousRound)){ G.player.x = netX(me.x); G.player.y = netY(me.y); G.player.facing = me.facing; }
-        if(G.duel) G.online.hasState = true;
     }
     G.remote = s.players.filter(p => p.id !== myId).map(p => ({
         id: p.id, name: p.name, character: p.character, skin: p.skin,
         x: netX(p.x), y: netY(p.y), facing: p.facing, alive: p.alive }));
     const old = new Map(G.zombies.map(z => [z.id, z]));
-    G.zombies = (s.zombies || []).map(z => {
+    G.zombies = s.zombies.map(z => {
         const o = old.get(z.id) || newNetZombie(z);
         if(z.hp < o.hp - .5) WZ.fx.blood(netX(z.x), netY(z.y), o.h * .55, 0, 12, false);
         o.x = netX(z.x); o.y = netY(z.y); o.hp = z.hp; o.maxhp = z.maxhp;
@@ -1370,45 +1407,8 @@ function onNet(s){
         o.anim += .15;
         return o;
     });
-    G.bullets = (s.bullets || []).map(b => ({ x: netX(b.x), y: netY(b.y), a: b.a, tr: 46 }));
-    hud(true);
-}
-
-function onDuelRound(m){
-    if(!G || !G.duel || ended) return;
-    G.duelWins = m.wins || G.duelWins;
-    const mine = (m.wallets || []).find(p=>p.id === G.online.playerId);
-    if(mine) G.onlineWallet = mine.coins;
-    const text = m.winner ? (m.winner === G.online.account ? "ROUND WON · +10 COINS" : "ROUND LOST · +5 COINS") : "ROUND DRAW · +5 COINS EACH";
-    banner(text); hud(true);
-}
-function onDuelOver(m){
-    if(!G || !G.duel || ended) return;
-    ended = true; running = false; G.online.over = true;
-    G.onlineWallet = Number(m.wallet) || G.onlineWallet;
-    if(m.titleId && m.youWon && !G.user.titles.includes(m.titleId)){
-        G.user.titles.push(m.titleId);
-        if(!G.user.title) G.user.title = m.titleId;
-        WZ.ui.saveUser(G.user);
-        WZ.toast("🏅 TITLE UNLOCKED: " + m.titleName, "good");
-    }
-    const wins = m.wins || [];
-    const my = wins.find(p=>p.id === G.online.playerId);
-    const other = wins.find(p=>p.id !== G.online.playerId);
-    const head = $("overOverlay").querySelector("h2");
-    head.textContent = m.draw ? "MATCH DRAW" : m.youWon ? "VICTORY!" : "DEFEAT";
-    head.classList.toggle("red", !m.youWon && !m.draw);
-    $("overScore").parentElement.querySelector("span").textContent = "YOUR ROUND WINS";
-    $("overScore").textContent = my ? my.wins : 0;
-    $("overBest").parentElement.querySelector("span").textContent = "ONLINE WALLET";
-    $("overBest").textContent = WZ.fmt(G.onlineWallet);
-    $("overWave").textContent = m.roundsPlayed || 4;
-    $("overKills").textContent = other ? other.wins : 0;
-    $("overCoins").textContent = m.bonus || 0;
-    $("overOverlay").querySelector(".overGrid .wide span").textContent = "MATCH BONUS";
-    $("againBtn").textContent = "MAIN MENU";
-    WZ.sfx.over(); WZ.haptic(120); hud(true);
-    setTimeout(() => $("overOverlay").classList.remove("hidden"), 500);
+    G.bullets = s.bullets.map(b => ({ x: netX(b.x), y: netY(b.y), a: b.a, tr: 46 }));
+    hud();
 }
 
 /* match finished (or this player left): show the server's numbers */
@@ -1431,7 +1431,7 @@ function drawRemote(r){
     const skin = WZ.SKINS[r.skin] ? r.skin : WZ.defaultSkin("pistol");
     ctx.save();
     if(!r.alive) ctx.globalAlpha = .4;
-    WZ.fighter.draw(ctx, { char: ch, skin, x: r.x, y: r.y, h: charH, facing: r.facing, target: null,
+    WZ.fighter.draw(ctx, { char: ch, skin, x: r.x, y: r.y, h: charH * PLAYER_SCALE, facing: r.facing, target: null,
         aim: r.facing > 0 ? 0 : Math.PI, recoil: 0, bob: 0, squash: 0, hurt: 0, tilt: 0 });
     ctx.globalAlpha = 1;
     ctx.font = `600 ${Math.round(13 * Math.max(.7, S))}px "Segoe UI", Arial, sans-serif`;
@@ -1444,24 +1444,9 @@ function drawRemote(r){
    PUBLIC API
 --------------------------------------------------------- */
 WZ.game = {
-    adminAction(action, value){
-        if(!G || !running || G.online) return {ok:false, message:'Admin gameplay controls work in offline matches only.'};
-        if(action === 'killAll'){ let count=0; G.zombies.forEach(z=>{if(!z.dying){killZombie(z,0);count++;}}); return {ok:true,message:'Cleared '+count+' zombies.'}; }
-        if(action === 'spawn'){
-            const type=['normal','runner','toxic','brute','boss'].includes(value)?value:'normal';
-            if(G.zombies.filter(z=>!z.dying).length>=CFG.MAX_ZOMBIES) return {ok:false,message:'Zombie limit reached.'};
-            const st=ZSTAT[type], hp=(type==='boss'?500+G.wave*60:(35+G.wave*9)*st.hp)*(G.rankMode?2:1);
-            const variants=WZ.ZOMBIE_TYPES[type].shirts.length;
-            G.zombies.push({type,variant:(Math.random()*variants)|0,bulk:st.bulk,x:-70*S,y:rand(H*.34,H-20),hp,maxhp:hp,h:charH*st.size,dmg:st.dmg,speed:Math.min(2.4,1+G.wave*.045)*st.sp,anim:Math.random()*8,hit:0,stagger:0,kx:0,atk:0,atkCd:0,face:1,dying:false,dt:0,wob:rand(0,6)});
-            return {ok:true,message:type.toUpperCase()+' spawned.'};
-        }
-        if(action==='heal'){G.hp=G.maxHp;return {ok:true,message:'Player health restored.'};}
-        if(action==='god'){WZ.cheats.god=!WZ.cheats.god;return {ok:true,message:'God mode '+(WZ.cheats.god?'ON':'OFF')+'.'};}
-        return {ok:false,message:'Unknown admin action.'};
-    },
     start, pause, resume, quit,
     startOnline(user, info){ start(user, info); },
-    onNet, onMatchOver, onDuelRound, onDuelOver,
+    onNet, onMatchOver,
     get remoteCount(){ return G && G.remote ? G.remote.length : -1; },
     get running(){ return running; },
     get paused(){ return paused; },

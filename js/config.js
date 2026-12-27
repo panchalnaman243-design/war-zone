@@ -21,12 +21,12 @@ WZ.CONFIG = {
     /* Second lock on top of ADMIN_IDS: even in a dev build, admin now also needs this passcode.
        Leave it "" to keep the admin panel fully locked (recommended once you're done testing).
        To set a passcode: open the game, open the browser console (F12) and run
-           await WZ.sha256("nitin0is0owner")
+           await WZ.sha256("type-your-own-secret-phrase-here")
        then paste the hex string it prints below. The plain phrase is never stored in the code. */
-    ADMIN_PASSCODE_HASH: "0597bfd6817f8ccf7bb9ef321a85b889a84b3511617e0d0ad684af0af5418d47",
+    ADMIN_PASSCODE_HASH: "",   // empty = admin panel stays locked. Set your own hash locally, never in shared zips
 
     FEATURES: {
-        multiplayer: true,       // online co-op (needs the server running, see CONFIG.ONLINE_URL: "wss://war-zone-online-qkl1.onrender.com/ws",)
+        multiplayer: true,       // online co-op (needs the server running, see CONFIG.ONLINE_URL)
         gifting: true,
         dailyRewards: true,
         puzzles: false          // wave-end puzzles (and the POWER they give). Set true to bring them back
@@ -37,7 +37,7 @@ WZ.CONFIG = {
         waveCoinsMin: 10,        // coins per cleared wave
         waveCoinsMax: 10,
         coinPerKill: 0.5,        // coins per zombie killed (offline; fractions add up, whole coins are paid)
-        xpPerKill: 4,
+        xpPerKill: 2,
         ammoDropChance: 0.07,
         healthDropChance: 0.035
     },
@@ -96,15 +96,6 @@ WZ.WEAPONS = {
 };
 WZ.WEAPON_ORDER = ["pistol", "rifle", "smg", "shotgun", "sniper", "lmg"];
 
-// Admin-only gear. These IDs are deliberately NOT added to the regular shop order.
-WZ.ADMIN_WEAPONS = {
-    doom_launcher: { id:"doom_launcher", name:"DOOM LAUNCHER", price:0, damage:9999, fireRate:180, mag:999, reserve:9999, speed:16, pellets:1, spread:0, pierce:99, reloadMs:1, recoil:22, shake:5, kb:18, explosive:true, blastRadius:190 }
-};
-WZ.WEAPONS.doom_launcher = WZ.ADMIN_WEAPONS.doom_launcher;
-WZ.ADMIN_CHARACTERS = {
-    void_reaper: { id:"void_reaper", name:"SOUL REAPER", price:0, speed:2.5, health:99999, damage:10, reload:.1, bio:"A black-armoured legend surrounded by a crimson energy aura." }
-};
-
 /* ---------------------------------------------------------
    GUN SKINS  (art files live in assets/guns/<img>.webp)
    Add a new skin: drop a PNG/WEBP in assets/guns, add an entry
@@ -125,13 +116,16 @@ WZ.SKINS = {
     smg_graffiti:  { weapon: "smg",     name: "GRAFFITI",       price: 1250,  rarity: "legendary" },
 
     shotgun_std:   { weapon: "shotgun", name: "FACETED STEEL",  price: 0,     rarity: "common" },
-    shotgun_kitsune:{ weapon: "shotgun", name: "KITSUNE",         price: 1800,  rarity: "legendary" },
 
     sniper_std:    { weapon: "sniper",  name: "STANDARD",       price: 0,     rarity: "common" },
     sniper_azure:  { weapon: "sniper",  name: "AZURE",          price: 1500,  rarity: "legendary" },
 
     lmg_std:       { weapon: "lmg",     name: "STANDARD",       price: 0,     rarity: "common" },
-    lmg_phoenix:   { weapon: "lmg",     name: "PHOENIX",        price: 2000,  rarity: "legendary" }
+    lmg_phoenix:   { weapon: "lmg",     name: "PHOENIX",        price: 2000,  rarity: "legendary" },
+    rifle_xmas:    { weapon: "rifle",   name: "CHRISTMAS CHAOS", price: 600,  rarity: "epic" },
+    sniper_xmas:   { weapon: "sniper",  name: "CHRISTMAS CHAOS", price: 1500, rarity: "epic" },
+    shotgun_xmas:  { weapon: "shotgun", name: "CHRISTMAS CHAOS", price: 1200, rarity: "epic" },
+    lmg_xmas:      { weapon: "lmg",     name: "CHRISTMAS CHAOS", price: 1800, rarity: "epic" }
 };
 WZ.defaultSkin = w => w + "_std";
 
@@ -146,10 +140,13 @@ WZ.CHARACTERS = {
     soldier:  { id: "soldier",  name: "SOLDIER",  price: 10000,  speed: .98,  health: 125, damage: 1.15, reload: 1,
                 bio: "Heavy armor, heavy firepower." },
     hitman:   { id: "hitman",   name: "HITMAN",   price: 100000, speed: 1.14, health: 100, damage: 1.30, reload: .82,
-                bio: "Quiet. Precise. Expensive." }
+                bio: "Quiet. Precise. Expensive." },
+    frost:    { id: "frost",    name: "FROST",    price: 25000,  speed: 1.02, health: 110, damage: 1.10, reload: .94,
+                bio: "Winter operator. Cold hands, steady aim." },
+    ops:      { id: "ops",      name: "OPS",      price: 15000,  speed: 1.10, health: 110, damage: 1.20, reload: .90,
+                bio: "Masked operator. Mission first, identity never." }
 };
-WZ.CHARACTERS.void_reaper = WZ.ADMIN_CHARACTERS.void_reaper;
-WZ.CHARACTER_ORDER = ["civilian", "cowboy", "soldier", "hitman"];
+WZ.CHARACTER_ORDER = ["civilian", "cowboy", "soldier", "hitman", "frost", "ops"];
 
 /* ---------------------------------------------------------
    UPGRADE RINGS  (all 8 are now actually applied in game.js)
@@ -205,16 +202,14 @@ WZ.MAPS = {
         bg: { c1: "#2a2226", c2: "#171214", c3: "#080606", grid: "rgba(255,140,60,.07)", crack: "rgba(0,0,0,.4)", accent: "#3d2b22" }
     }
 };
-WZ.MAP_ORDER = ["city", "desert", "graveyard", "factory"];
-
-WZ.EVENT = { name: "CHRISTMAS CHAOS", start: "2026-12-14T00:00:00+05:30", end: "2026-12-26T00:00:00+05:30", dates: "14–25 DEC 2026" };
-WZ.isEventActive = () => { const now = Date.now(); return now >= Date.parse(WZ.EVENT.start) && now < Date.parse(WZ.EVENT.end); };
-WZ.EVENT_MISSIONS = [
- { id: "kills50", name: "SNOW CLEANER", desc: "Get 50 total zombie kills.", type: "kills", goal: 50, reward: 8 },
- { id: "wave10", name: "FROST SURVIVOR", desc: "Reach wave 10.", type: "wave", goal: 10, reward: 10 },
- { id: "boss3", name: "BOSS BREAKER", desc: "Defeat 3 bosses.", type: "bossKills", goal: 3, reward: 15 },
- { id: "kills200", name: "CHAOS LEGEND", desc: "Get 200 total zombie kills.", type: "kills", goal: 200, reward: 25 }
-];
+WZ.MAPS.christmas = {
+    id: "christmas", name: "CHRISTMAS LAND", price: 800, decor: "snow", puzzles: ["simon", "tap", "math"],
+    desc: "Snowy pines and frozen streets. Event arena.",
+    preview: "url(assets/maps/christmas.jpg) center / cover",
+    image: "assets/maps/christmas.jpg", dim: .5,   // darker arena, lanterns glow less
+    bg: { c1: "#3a6f9a", c2: "#1d3f63", c3: "#0a1a2e", grid: "rgba(230,245,255,.12)", crack: "rgba(10,20,40,.35)", accent: "#e8f6ff" }
+};
+WZ.MAP_ORDER = ["city", "desert", "graveyard", "factory", "christmas"];
 
 /* ---------------------------------------------------------
    TITLES. Earned automatically from progression. `need` is
@@ -226,13 +221,21 @@ WZ.TITLES = [
     { id: "warlord",     name: "WARLORD",         desc: "Reach wave 25",             test: u => u.wave >= 25 },
     { id: "bane",        name: "ZOMBIE BANE",     desc: "Kill 500 zombies",          test: u => u.kills >= 500 },
     { id: "exterminator",name: "EXTERMINATOR",    desc: "Kill 2000 zombies",         test: u => u.kills >= 2000 },
-    { id: "coincollector", name: "COIN COLLECTOR", desc: "Keep 500 coins",          test: u => u.coins >= 500 },
-    { id: "coinmaster",    name: "COIN MASTER",    desc: "Keep 5000 coins",         test: u => u.coins >= 5000 },
+    { id: "puzzler",     name: "PUZZLE SOLVER",   desc: "Solve 10 wave puzzles",     test: u => u.puzzlesSolved >= 10 },
+    { id: "codebreaker", name: "CODEBREAKER",     desc: "Solve 50 wave puzzles",     test: u => u.puzzlesSolved >= 50 },
     { id: "explorer",    name: "EXPLORER",        desc: "Unlock 3 arenas",           test: u => u.unlockedMaps.length >= 3 },
     { id: "arenamaster", name: "ARENA MASTER",    desc: "Unlock every arena",        test: u => u.unlockedMaps.length >= WZ.MAP_ORDER.length },
     { id: "mission",     name: "MISSION MAN",     desc: "Complete 5 missions",       test: u => u.missionIndex >= 5 },
-    { id: "bossslayer",  name: "BOSS SLAYER",     desc: "Defeat a boss (every 5th wave)", test: u => u.bossKills >= 1 },
-    { id: "god", name: "GOD", desc: "Defeat admin NITIN in online 1v1", special: true, test: () => false },
-    { id: "strongestcreature", name: "THE STRONGEST CREATURE", desc: "Defeat admin NAMAN in online 1v1", special: true, test: () => false },
-    { id: "hacker", name: "HACKER", desc: "Defeat admin LOVEKESH in online 1v1", special: true, test: () => false }
+    { id: "bossslayer",  name: "BOSS SLAYER",     desc: "Defeat a boss (every 5th wave)", test: u => u.bossKills >= 1 }
+];
+
+/* ---------------------------------------------------------
+   EVENT: Christmas Chaos. Event missions pay CANDY CONES.
+--------------------------------------------------------- */
+WZ.EVENT = { name: "CHRISTMAS CHAOS", active: true, dates: "25 DEC - 1 JAN" };
+WZ.EVENT_MISSIONS = [
+    { id: "matches3",  name: "HOLIDAY SHOOTER", desc: "Play 3 matches during the event.",     type: "matches", goal: 3,   reward: 5 },
+    { id: "kills50",   name: "SNOW CLEANER",    desc: "Kill 50 zombies during the event.",    type: "kills",   goal: 50,  reward: 8 },
+    { id: "wave10",    name: "FROST SURVIVOR",  desc: "Reach wave 10 in one match.",          type: "wave",    goal: 10,  reward: 10 },
+    { id: "kills200",  name: "CHAOS LEGEND",    desc: "Kill 200 zombies during the event.",   type: "kills",   goal: 200, reward: 25 }
 ];

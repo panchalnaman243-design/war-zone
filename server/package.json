@@ -1,0 +1,11 @@
+{
+  "name": "war-zone-server",
+  "version": "1.1.0",
+  "description": "WAR ZONE online co-op server (authoritative, no external dependencies)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/coop-sim.test.js && node test/online.e2e.js"
+  },
+  "engines": { "node": ">=18" }
+}

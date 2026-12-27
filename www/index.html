@@ -46,50 +46,59 @@
 <!-- ======================= HOME ======================= -->
 <section id="home" class="screen hidden">
     <header class="topbar">
-        <div class="logo small">WAR<span>ZONE</span></div>
         <div class="chips">
             <div class="chip gold"><i>🪙</i><b id="coinsView">0</b></div>
             <div class="chip candy" title="Candy cones"><i>🍬</i><b id="candyView">0</b></div>
             <div class="chip"><i>⭐</i><b>LV <span id="levelView">1</span></b></div>
-            <button id="settingsBtn" class="iconBtn" aria-label="Settings">⚙</button>
-            <button id="logoutBtn" class="iconBtn" aria-label="Logout">⏻</button>
         </div>
     </header>
 
     <main class="homeGrid">
-        <aside class="panel">
-            <h3>PLAYER</h3>
-            <div class="pName" id="playerNameView">-</div>
-            <div class="tiny" id="titleView" style="cursor:pointer;color:var(--gold);letter-spacing:1px;margin-bottom:6px"></div>
-            <div class="xpBar"><div id="xpFill"></div></div>
-            <div class="tiny muted" id="xpText"></div>
-            <div class="stat"><span>BEST SCORE</span><b id="bestView">0</b></div>
-            <div class="stat"><span>BEST WAVE</span><b id="waveView">1</b></div>
-            <div class="stat"><span>TOTAL KILLS</span><b id="killsView">0</b></div>
-            <h3 style="margin-top:14px">MISSION</h3>
-            <div id="missionMini" class="missionMini"></div>
+        <aside class="leftCol">
+            <img class="homeLogoImg" src="assets/lobby/logo.webp" alt="WAR ZONE">
+            <div class="menuList">
+                <button id="shopBtn">SHOP</button>
+                <button id="missionsBtn">MISSIONS</button>
+                <button id="rankBtn">RANK</button>
+                <button id="settingsBtn">SETTINGS</button>
+                <button id="menuBtn">MENU</button>
+                <button id="logoutBtn" class="hidden" aria-hidden="true" tabindex="-1">EXIT</button>
+                <button id="multiBtn" class="hidden" aria-hidden="true" tabindex="-1">ONLINE</button>
+                <button id="giftBtn" class="hidden" aria-hidden="true" tabindex="-1">GIFT</button>
+                <button id="rewardBtn" class="hidden" aria-hidden="true" tabindex="-1">DAILY</button>
+                <button id="helpBtn" class="hidden" aria-hidden="true" tabindex="-1">HELP</button>
+                <button id="adminBtn" class="hidden">ADMIN</button>
+            </div>
+            <div class="panel playerPanel">
+                <h3>PLAYER</h3>
+                <div class="pName" id="playerNameView">-</div>
+                <div class="tiny" id="titleView" style="cursor:pointer;color:var(--gold);letter-spacing:1px;margin-bottom:6px"></div>
+                <div class="xpBar"><div id="xpFill"></div></div>
+                <div class="tiny muted" id="xpText"></div>
+                <div class="stat"><span>BEST SCORE</span><b id="bestView">0</b></div>
+                <div class="stat"><span>BEST WAVE</span><b id="waveView">1</b></div>
+                <div class="stat"><span>TOTAL KILLS</span><b id="killsView">0</b></div>
+                <div id="missionMini" class="missionMini"></div>
+            </div>
         </aside>
 
         <div class="heroCol">
-            <div class="heroStage">
-                <canvas id="heroCanvas"></canvas>
-                <div class="heroInfo">
-                    <div class="heroName" id="heroName">CIVILIAN</div>
-                    <div class="heroGun" id="heroGun">PISTOL</div>
+            <img class="eventBannerImg" id="eventBanner" src="assets/lobby/banner.webp" alt="Christmas Chaos event" role="button" tabindex="0">
+            <button id="eventsBtn" class="hidden" aria-hidden="true" tabindex="-1">EVENTS</button>
+            <div class="heroInfo">
+                <div class="heroName" id="heroName">CIVILIAN</div>
+                <div class="heroGun" id="heroGun">PISTOL</div>
+                <canvas id="heroCanvas" class="hidden"></canvas>
+            </div>
+            <div class="mapCard">
+                <div class="mapPick">
+                    <button id="mapPrev" class="mapArrow" aria-label="Previous map">‹</button>
+                    <div class="mapName" id="mapNameBtn" role="button" tabindex="0"><span>BATTLE MAP</span><b id="battleMapName">CITY RUINS</b></div>
+                    <button id="mapNext" class="mapArrow" aria-label="Next map">›</button>
                 </div>
+                <button id="playBtn" class="battlePlay">PLAY ››</button>
             </div>
-            <button id="playBtn" class="primary play">▶ PLAY</button>
-            <div class="navRow">
-                <button id="shopBtn">🛒 SHOP</button>
-                <button id="missionsBtn">🎯 MISSIONS</button>
-                <button id="mapsBtn">🗺 MAPS</button>
-                <button id="eventsBtn">🎄 EVENTS</button>
-                <button id="rewardBtn">🎁 DAILY</button>
-                <button id="giftBtn">💝 GIFT</button>
-                <button id="multiBtn">🌐 ONLINE</button>
-                <button id="helpBtn">❓ HELP</button>
-                <button id="adminBtn" class="hidden">🛠 ADMIN</button>
-            </div>
+            <button id="mapsBtn" class="hidden" aria-hidden="true" tabindex="-1">MAPS</button>
         </div>
 
         <aside class="panel">
@@ -134,6 +143,8 @@
 
     <div id="stickL" class="stick"><div class="ring"></div><div class="knob"></div></div>
     <div id="stickR" class="stick aim"><div class="ring"></div><div class="knob"></div></div>
+    <div id="joyBase" class="joyBase"><div id="joyKnob" class="joyKnob"></div></div>
+    <button id="fireBtn" class="fireBtn" aria-label="Fire">FIRE</button>
     <div id="banner"></div>
     <div id="hurtFx"></div>
 

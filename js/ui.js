@@ -13,7 +13,7 @@ function show(id){ ["auth", "home", "game"].forEach(s => $(s).classList.toggle("
 /* "Candidate" check only - matching one of ADMIN_IDS is not enough on its own, see openAdmin(). */
 const isAdmin = () => CFG.BUILD === "dev" && user && CFG.ADMIN_IDS.includes(user.id);
 WZ.cheats = { god: false };   // dev-only toggles set from the admin terminal
-let adminUnlocked = false;   // passcode gate is per session; purchased admin gear is saved on the account
+let adminUnlocked = false;   // resets on every reload - never persisted, never saved to the user record
 
 /* ---------------------------------------------------------
    PERSISTENCE
@@ -21,16 +21,12 @@ let adminUnlocked = false;   // passcode gate is per session; purchased admin ge
 ui.saveUser = function(u){
     user = u || user;
     const users = WZ.store.getUsers(); users[user.id] = user; WZ.store.saveUsers(users);
-    // Sync this main-game account and its best score to the cross-device leaderboard.
-    if(WZ.online && user.pw) WZ.online.syncGlobalUser(user);
 };
 ui.levelCheck = function(u){
     u = u || user;
-    while(u.level < 500 && u.xp >= u.level * 100){ u.xp -= u.level * 100; u.level++; }
-    if(u.level >= 500){ u.level = 500; u.xp = 0; }
+    while(u.xp >= u.level * 100){ u.xp -= u.level * 100; u.level++; }
 };
 ui.currentUser = () => user;
-ui.refreshRank = () => { if(user) updateHome(); };
 
 /* ---------------------------------------------------------
    AUTH
@@ -65,7 +61,6 @@ function login(u){
     user = u; WZ.store.setSession(u);
     $("authPw").value = ""; authMsg("");
     ui.showHome();
-    if(!localStorage.getItem("wz_tutorial_seen_v1")){ localStorage.setItem("wz_tutorial_seen_v1","1"); openHelp(); }
 }
 function logout(){ user = null; WZ.store.setSession(null); cancelAnimationFrame(heroRaf); show("auth"); }
 
@@ -73,16 +68,9 @@ function logout(){ user = null; WZ.store.setSession(null); cancelAnimationFrame(
    HOME
 --------------------------------------------------------- */
 ui.showHome = function(){
-    // Never let a stray home-screen refresh interrupt a live match.
-    // Intentional exits set WZ.game.running=false before calling showHome().
-    if(WZ.game && WZ.game.running) return;
     user = WZ.normalizeUser(user); ui.saveUser(user);
     show("home"); updateHome();
-    // Sync every account saved on this device, not only the account currently logged in.
-    if(WZ.online) Object.values(WZ.store.getUsers()).forEach(p => WZ.online.syncGlobalUser(p));
     $("adminBtn").classList.toggle("hidden", !isAdmin());
-    $("giftBtn").classList.toggle("hidden", !CFG.FEATURES.gifting);
-    $("rewardBtn").classList.toggle("hidden", !CFG.FEATURES.dailyRewards);
     cancelAnimationFrame(heroRaf);
     const loop = t => {
         if($("home").classList.contains("hidden")) return;
@@ -92,55 +80,56 @@ ui.showHome = function(){
     heroRaf = requestAnimationFrame(loop);
 };
 
+/* step through the maps you own (lobby map picker) */
+function cycleMap(dir){
+    const list = WZ.MAP_ORDER.filter(id => user.unlockedMaps.includes(id));
+    if(!list.length) return;
+    const i = list.indexOf(user.currentMap);
+    user.currentMap = list[(i + dir + list.length) % list.length];
+    ui.saveUser(); updateHome();
+}
 function updateHome(){
     const u = user;
     $("coinsView").textContent = fmt(u.coins);
-    document.body.classList.toggle("xmasLobby", !!(WZ.isEventActive && WZ.isEventActive()));
-    const eventsButton = $("eventsBtn"); if(eventsButton) eventsButton.classList.toggle("hidden", !(WZ.isEventActive && WZ.isEventActive()));
+    $("candyView").textContent = fmt(u.candy);
+    $("battleMapName").textContent = (WZ.MAPS[u.currentMap] || WZ.MAPS.city).name;
+    document.body.classList.toggle("xmasLobby", !!(WZ.EVENT && WZ.EVENT.active));
     $("levelView").textContent = u.level;
     $("playerNameView").textContent = u.id;
     const tt = WZ.TITLES.find(t => t.id === u.title);
     $("titleView").textContent = tt ? "◆ " + tt.name : "NO TITLE (tap to choose)";
     $("xpFill").style.width = Math.min(100, u.xp / (u.level * 100) * 100) + "%";
     $("xpText").textContent = `XP ${u.xp} / ${u.level * 100}`;
-    const rank = WZ.rankInfo(u.rankXp);
-    const rankBox = $("rankView");
-    if(rankBox) rankBox.innerHTML = u.level >= 50
-        ? `<b>${rank.name} ${rank.division}</b><span>${fmt(u.rankXp)} RANK EXP · ${rank.next ? fmt(rank.next - u.rankXp) + " to next" : "MAX RANK"}</span>`
-        : `<b>RANK MODE LOCKED</b><span>Reach Level 50 to unlock</span>`;
     $("bestView").textContent = fmt(u.bestScore);
     $("waveView").textContent = u.wave;
     $("killsView").textContent = fmt(u.kills);
     $("heroName").textContent = WZ.CHARACTERS[u.character].name;
-    $("heroGun").textContent = u.weapon === "doom_launcher" ? "DOOM LAUNCHER · ADMIN" : WZ.WEAPONS[u.weapon].name + " · " + WZ.SKINS[WZ.activeSkin(u)].name;
+    $("heroGun").textContent = WZ.WEAPONS[u.weapon].name + " · " + WZ.SKINS[WZ.activeSkin(u)].name;
 
     const m = WZ.MISSIONS[u.missionIndex % WZ.MISSIONS.length];
     const prog = missionProgress(m);
     $("missionMini").innerHTML = `<b>${esc(m.name)}</b>${esc(m.desc)}<div class="progress"><i style="width:${Math.min(100, prog / m.goal * 100)}%"></i></div>${prog}/${m.goal}`;
 
-    const users = Object.values(WZ.store.getUsers()).sort((a, b) => WZ.safeInt(b.bestScore) - WZ.safeInt(a.bestScore)).slice(0, 6);
-    ui.renderLeaderboard(users.map(p => ({ id: p.id, bestScore: WZ.safeInt(p.bestScore) })));
-    if(WZ.online) WZ.online.refreshLeaderboard();
-}
-
-ui.renderLeaderboard = function(players){
-    const rows = (Array.isArray(players) ? players : []).slice(0, 6);
-    $("boardList").innerHTML = rows.map((p, i) =>
-        `<div class="board"><i>${i + 1}</i><span>${esc(p.id)}</span><b>${fmt(WZ.safeInt(p.bestScore))}</b></div>`).join("") || `<div class="muted tiny">No scores yet.</div>`;
+    const showBoard = rows => {
+        $("boardList").innerHTML = rows.map((p, i) =>
+            `<div class="board"><i>${i + 1}</i><span>${esc(p.id)}</span><b>${fmt(WZ.safeInt(p.score))}</b></div>`).join("") || `<div class="muted tiny">No scores yet.</div>`;
+    };
+    // this device first, so the board shows even without the server
+    showBoard(Object.values(WZ.store.getUsers())
+        .sort((a, b) => WZ.safeInt(b.bestScore) - WZ.safeInt(a.bestScore))
+        .map(p => ({ id: p.id, score: p.bestScore })));
+    // then every account on the server, from any device
+    if(WZ.online && WZ.online.fetchBoard){
+        WZ.online.fetchBoard(rows => {
+            if(!rows.length) return;
+            showBoard(rows.map(r => ({ id: r.id, score: r.bestScore })));
+            $("boardTitle").innerHTML = `LEADERBOARD <span class="tiny muted">(all players, online · best kills)</span>`;
+        });
+    }
 }
 
 ui.currentUser = () => user;
-ui.canUseAdminPower = () => isAdmin() && adminUnlocked;
-function guardAdminLoadout(){
-    if((user.weapon === "doom_launcher" && !(isAdmin() && user.ownedWeapons.includes("doom_launcher"))) || (user.character === "void_reaper" && !(isAdmin() && user.ownedCharacters.includes("void_reaper")))){
-        if(user.weapon === "doom_launcher") user.weapon = "pistol";
-        if(user.character === "void_reaper") user.character = "civilian";
-        ui.saveUser(); updateHome(); WZ.toast("Admin Power Shop is locked. Unlock the admin panel first.", "bad");
-    }
-}
 ui.startOnlineGame = function(info){
-    guardAdminLoadout();
-    $("gameAdminBtn").classList.toggle("hidden", !isAdmin());
     show("game");
     try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); }catch(e){}
     cancelAnimationFrame(heroRaf);
@@ -148,8 +137,6 @@ ui.startOnlineGame = function(info){
     WZ.game.startOnline(user, info);
 };
 ui.startGame = function(){
-    guardAdminLoadout();
-    $("gameAdminBtn").classList.toggle("hidden", !isAdmin());
     show("game");
     try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); }catch(e){}
     cancelAnimationFrame(heroRaf);
@@ -211,12 +198,6 @@ const bar = (l, v) => `<div class="bar"><u>${l}</u><i><b style="width:${v}%"></b
 
 function openShop(tab){
     if(tab) shopTab = tab;
-    // Admin accounts can freely equip every standard character for testing.
-    if(isAdmin()){
-        const before = user.ownedCharacters.length;
-        user.ownedCharacters = [...new Set([...user.ownedCharacters, ...WZ.CHARACTER_ORDER])];
-        if(user.ownedCharacters.length !== before) ui.saveUser();
-    }
     const tabs = [["characters", "CHARACTERS"], ["weapons", "WEAPONS"], ["skins", "GUN SKINS"], ["upgrades", "UPGRADES"]];
     let html = `<div class="tabs">${tabs.map(t => `<button data-act="tab" data-arg="${t[0]}" class="${shopTab === t[0] ? "on" : ""}">${t[1]}</button>`).join("")}
         <span style="flex:1"></span><div class="chip gold"><i>🪙</i><b>${fmt(user.coins)}</b></div></div>`;
@@ -248,15 +229,11 @@ function charCard(id){
         <div class="bars">${bar("SPEED", pct(c.speed, 1.2))}${bar("HEALTH", pct(c.health, 130))}${bar("DAMAGE", pct(c.damage, 1.4))}${bar("RELOAD", pct(1.2 - c.reload, .5))}</div>
         ${action(owned, eq, c.price, "char", id)}</div>`;
 }
-function skinImage(id){
-    const art = WZ.assets && WZ.assets.img(id);
-    return id === "shotgun_kitsune" ? "assets/guns/shotgun_kitsune.png" : `assets/guns/${id}.webp`;
-}
 function weaponCard(id){
     const w = WZ.WEAPONS[id], owned = user.ownedWeapons.includes(id), eq = user.weapon === id;
     const skin = user.skin[id];
     return `<div class="shopItem ${eq ? "equipped" : ""}">
-        <div class="itemVisual gun"><img src="${skinImage(skin)}" alt="${w.name}" draggable="false"></div>
+        <div class="itemVisual gun"><img src="assets/guns/${skin}.webp" alt="${w.name}" draggable="false"></div>
         <div class="itemName">${w.name}</div>
         <div class="bars">${bar("DAMAGE", pct(w.damage * w.pellets * .6, 100))}${bar("RATE", pct(1000 / w.fireRate, 14))}${bar("MAG", pct(w.mag, 100))}${bar("RANGE", pct(w.speed, 30))}</div>
         <div class="itemDesc">${w.pellets > 1 ? "Spread shot · " : ""}${w.pierce ? "Pierces enemies · " : ""}Mag ${w.mag} · Reserve ${w.reserve}</div>
@@ -267,7 +244,7 @@ function skinCard(id){
     const owned = user.ownedSkins.includes(id), eq = user.skin[s.weapon] === id;
     return `<div class="shopItem ${s.rarity} ${eq ? "equipped" : ""}">
         <span class="badge ${s.rarity}">${s.rarity.toUpperCase()}</span>
-        <div class="itemVisual gun"><img src="${skinImage(id)}" alt="${s.name}" draggable="false"></div>
+        <div class="itemVisual gun"><img src="assets/guns/${id}.webp" alt="${s.name}" draggable="false"></div>
         <div class="itemName">${s.name}</div>
         <div class="itemDesc">${w.name} skin${user.ownedWeapons.includes(s.weapon) ? "" : " · weapon not owned yet"}</div>
         ${action(owned, eq, s.price, "skin", id)}</div>`;
@@ -291,15 +268,15 @@ function commit(){ ui.levelCheck(); ui.saveUser(); openShop(); }
    MISSIONS / DAILY / GIFT
 --------------------------------------------------------- */
 function missionProgress(m){ return m.type === "wave" ? Math.min(user.wave, m.goal) : Math.min(user.missionProgress, m.goal); }
-function eventProgress(m){ return WZ.safeInt(user[m.type]); }
+function eventProgress(m){ return Math.min(user.event[m.type === "matches" ? "matches" : m.type === "wave" ? "wave" : "kills"], m.goal); }
 function openEvents(){
-    if(!WZ.isEventActive()) return WZ.toast("Christmas event is not active.", "bad");
-    const rows = WZ.EVENT_MISSIONS.map(m => {
-        const progress = Math.min(eventProgress(m), m.goal), claimed = user.eventClaimed.includes(m.id), done = progress >= m.goal;
-        const action = claimed ? `<button class="disabledBtn">CLAIMED</button>` : done ? `<button class="primary" data-act="claimEvent" data-arg="${m.id}">CLAIM ${m.reward} CANDY</button>` : `<button class="disabledBtn">${progress} / ${m.goal}</button>`;
-        return `<div class="infoCard"><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><div class="progress"><i style="width:${Math.min(100, progress/m.goal*100)}%"></i></div>${action}</div>`;
+    const ev = WZ.EVENT, rows = WZ.EVENT_MISSIONS.map(m => {
+        const p = eventProgress(m), got = user.eventClaimed.includes(m.id), done = p >= m.goal;
+        const btn = got ? `<button class="disabledBtn">CLAIMED</button>` : done ? `<button class="primary" data-act="claimEvent" data-arg="${m.id}">CLAIM ${m.reward} 🍬</button>` : `<button class="disabledBtn">${p} / ${m.goal}</button>`;
+        return `<div class="infoCard"><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p>
+            <div class="progress"><i style="width:${Math.min(100, p / m.goal * 100)}%"></i></div>${btn}</div>`;
     }).join("");
-    openModal("🎄 CHRISTMAS CHAOS", `<div class="infoCard"><h3>EVENT LIVE · ${WZ.EVENT.dates}</h3><p>🍬 Candy cones: <b>${fmt(user.candy || 0)}</b></p><p class="tiny muted">Complete missions to earn event candy.</p></div>${rows}`, true);
+    openModal(ev.name, `<div class="infoCard"><h3>EVENT ${esc(ev.dates)}</h3><p>🍬 <b>${fmt(user.candy)}</b> candy cones</p></div>${rows}`);
 }
 function openMissions(){
     const m = WZ.MISSIONS[user.missionIndex % WZ.MISSIONS.length], p = missionProgress(m), done = p >= m.goal;
@@ -326,13 +303,6 @@ function openReward(){
         ${can ? `<button class="claim primary" data-act="claimDaily">CLAIM 🪙 ${DAILY[idx]}</button>` : `<button class="claim disabledBtn">COME BACK TOMORROW</button>`}</div>`);
 }
 
-function openRedeem(){
-    openModal("REDEEM CODE", `<div class="infoCard"><h3>🎟 PROMO CODE</h3><p>Enter a WAR ZONE reward code to claim coins or levels. Each code can be used once per player.</p></div>
-        <div class="field"><label for="redeemInput">YOUR CODE</label><input id="redeemInput" maxlength="24" autocapitalize="characters" spellcheck="false" placeholder="ENTER CODE"></div>
-        <button class="primary claim" data-act="redeemCode">REDEEM</button><div id="redeemMsg" class="authMsg"></div>`);
-    $("redeemInput").focus();
-}
-
 function openGift(){
     const n = Object.keys(WZ.store.getUsers()).length - 1;
     openModal("GIFT COINS", `<div class="field"><label>PLAYER ID</label><input id="giftTarget" placeholder="ENTER PLAYER ID"></div>
@@ -347,8 +317,8 @@ function openGift(){
 function openHelp(){
     openModal("HOW TO PLAY", `
     <div class="infoCard"><h3>CONTROLS</h3>
-        <p><b>Phone / tablet:</b> right thumb = move · left thumb = aim &amp; fire · hold and drag the thumb to control your player · ⟳ = reload.</p>
-        <p><b>PC:</b> WASD / arrow keys = move · mouse = aim · left click = shoot · R = reload · Esc / P = pause.</p></div>
+        <p><b>Phone / tablet:</b> left thumb = move · right thumb = aim &amp; fire · ⟳ button = reload.</p>
+        <p><b>Keyboard + mouse:</b> WASD / arrows = move · mouse = aim · left click = fire · R = reload · Esc / P = pause.</p></div>
     <div class="infoCard"><h3>SURVIVAL</h3><ul>
         <li>Zombies attack from the left. Clear all of them to finish a wave.</li>
         <li>Each wave rewards ${CFG.ECONOMY.waveCoinsMin}-${CFG.ECONOMY.waveCoinsMax} coins, some ammo and a little health.</li>
@@ -380,14 +350,11 @@ ui.openSettings = function(){
 const TERM_HELP = [
     "/help                show this list",
     "/coins <n>           add n coins to my account (1 - 1000000)",
-    "/level <1-500>       set my player level (maximum 500)",
     "/give <ID> <n>       send n coins to another local player",
     "/unlock              unlock every character, gun and skin",
     "/maxupg              set every upgrade to level 10",
-    "/power               open the secret admin power shop",
     "/stats               my level, coins and best score",
-    "/players             list all online registered players",
-    "/deletelevel1        permanently delete the 7 approved Level 1 alt accounts",
+    "/players             list local players",
     "/ban <ID>            block an account from logging in on this device",
     "/unban <ID>          allow a banned account to log in again",
     "/login <ID>          switch to an account WITHOUT a password (dev only)",
@@ -402,7 +369,6 @@ function termRun(line){
     const out = [];
     if(!cmd) return out;
     if(cmd === "help") return TERM_HELP.slice();
-    if(cmd === "power") { openAdminPowerShop(); return ["ADMIN POWER SHOP OPENED"]; }
     if(cmd === "clear") return null;
     if(cmd === "ban" || cmd === "unban"){
         const id = WZ.normalizeId(args[0]);
@@ -437,14 +403,6 @@ function termRun(line){
         WZ.cheats.god = on;
         return [`god mode ${on ? "on (offline games only)" : "off"}`];
     }
-    if(cmd === "level"){
-        const n = WZ.safeInt(args[0], -1);
-        if(n < 1 || n > 500) return ["usage: /level <1-500>"];
-        user.level = n;
-        user.xp = 0;
-        ui.saveUser(); updateHome();
-        return [`LEVEL SET: ${n}/500. XP progress reset for this level.`];
-    }
     if(cmd === "coins"){
         const n = WZ.safeInt(args[0], -1);
         if(n < 1 || n > 1000000) return ["usage: coins <1-1000000>"];
@@ -473,25 +431,8 @@ function termRun(line){
     if(cmd === "stats"){
         return [`${user.id}: level ${user.level}, coins ${fmt(user.coins)}, best score ${fmt(user.bestScore)}, kills ${fmt(user.kills || 0)}`];
     }
-    if(cmd === "deletelevel1"){
-        if(!WZ.online || !WZ.online.deleteLevelOneAccounts) return ["Online account deletion is unavailable."];
-        WZ.toast("Deleting the 7 approved Level 1 accounts...", "good");
-        WZ.online.deleteLevelOneAccounts((error, deleted, total) => {
-            if(error){ termPrint(["Account deletion failed: " + error]); return; }
-            termPrint([`DELETED ACCOUNTS: ${total}`, ...(deleted.length ? deleted : ["No matching Level 1 accounts remained."])]);
-        });
-        return ["Deletion request sent. Waiting for server..."];
-    }
     if(cmd === "players"){
-        if(!WZ.online || !WZ.online.fetchAdminPlayers) return ["Online player directory is unavailable."];
-        WZ.toast("Loading all registered players...", "good");
-        WZ.online.fetchAdminPlayers((error, players, total) => {
-            if(error){ termPrint(["Player search failed: " + error]); return; }
-            const lines = [`GLOBAL PLAYERS: ${total}`];
-            players.forEach(p => lines.push(`${p.id}  LV ${WZ.safeInt(p.level,1)}  coins ${fmt(WZ.safeInt(p.coins))}  best ${fmt(WZ.safeInt(p.bestScore))}`));
-            termPrint(lines);
-        });
-        return ["Loading global player list..."];
+        return Object.values(WZ.store.getUsers()).map(u => `${u.id}  LV ${u.level}  coins ${fmt(u.coins)}`);
     }
     return [`unknown command: ${cmd}  (type help)`];
 }
@@ -505,30 +446,6 @@ function termPrint(lines){
     box.scrollTop = box.scrollHeight;
 }
 
-function openAdminPowerShop(){
-    if(!isAdmin() || !adminUnlocked) return;
-    const gun = WZ.ADMIN_WEAPONS.doom_launcher;
-    const hero = WZ.ADMIN_CHARACTERS.void_reaper;
-    openModal("⚡ ADMIN POWER SHOP", `
-        <div class="infoCard"><h3>RESTRICTED ARMOURY</h3><p>Only NITIN, NAMAN and LOVEKESH can equip these items. Not part of the public shop.</p></div>
-        <div class="shopGrid">
-            <div class="shopItem legendary">
-                <span class="badge legendary">ADMIN ONLY</span>
-                <div class="itemVisual gun"><img src="assets/Doom%20Launcher.webp" alt="Doom Launcher"></div>
-                <div class="itemName">${gun.name}</div><div class="itemDesc">Explosive rounds · maximum damage · huge blast radius · unlimited reserve.</div>
-                <div class="bars">${bar("DAMAGE",100)}${bar("BLAST",100)}${bar("AMMO",100)}${bar("RATE",100)}</div>
-                <button class="shopAction equip" data-act="powerEquip" data-arg="doom_launcher">${user.weapon === "doom_launcher" ? "✔ EQUIPPED" : "EQUIP WEAPON"}</button>
-            </div>
-            <div class="shopItem legendary">
-                <span class="badge legendary">ADMIN ONLY</span>
-                <div class="itemVisual" style="height:190px"><img src="Gemini_Generated_Image_5boln25boln25bol.png" alt="Soul Reaper"></div>
-                <div class="itemName">SOUL REAPER</div><div class="itemDesc">Black-armour elite · crimson aura · maximum health, speed and damage.</div>
-                <div class="bars">${bar("SPEED",100)}${bar("HEALTH",100)}${bar("DAMAGE",100)}${bar("RELOAD",100)}</div>
-                <button class="shopAction equip" data-act="powerEquip" data-arg="void_reaper">${user.character === "void_reaper" ? "✔ EQUIPPED" : "EQUIP CHARACTER"}</button>
-            </div>
-        </div>
-        <p class="tiny muted">Type /power again in the admin terminal any time to reopen this shop.</p>`, true);
-}
 function openAdmin(){
     if(!isAdmin()) return;
     if(!CFG.ADMIN_PASSCODE_HASH){
@@ -539,7 +456,7 @@ function openAdmin(){
     }
     if(!adminUnlocked) return openAdminGate();
     const users = Object.values(WZ.store.getUsers());
-    openModal("ADMIN (DEV BUILD)", `<div class="infoCard"><h3>LIVE GAME CONTROLS</h3><p class="tiny muted">Offline matches only. These controls do not affect online games.</p><div class="row" style="flex-wrap:wrap"><button data-act="adminGame" data-arg="killAll">KILL ALL ZOMBIES</button><button data-act="adminGame" data-arg="spawn:normal">SPAWN NORMAL</button><button data-act="adminGame" data-arg="spawn:runner">SPAWN RUNNER</button><button data-act="adminGame" data-arg="spawn:toxic">SPAWN TOXIC</button><button data-act="adminGame" data-arg="spawn:brute">SPAWN BRUTE</button><button data-act="adminGame" data-arg="spawn:boss">SPAWN BOSS</button><button data-act="adminGame" data-arg="heal">RESTORE HEALTH</button><button data-act="adminGame" data-arg="god">GOD MODE ON/OFF</button></div></div><div class="infoCard"><h3>MY ACCOUNT</h3><div class="row" style="flex-wrap:wrap">
+    openModal("ADMIN (DEV BUILD)", `<div class="infoCard"><h3>MY ACCOUNT</h3><div class="row" style="flex-wrap:wrap">
         <button data-act="adm" data-arg="coins1k">+1,000 🪙</button><button data-act="adm" data-arg="coins100k">+100,000 🪙</button>
         <button data-act="adm" data-arg="unlock">UNLOCK ALL</button><button data-act="adm" data-arg="upg">MAX UPGRADES</button>
         <button class="danger" data-act="adm" data-arg="reset">RESET</button></div></div>
@@ -578,26 +495,21 @@ const A = {
     mapSelect: id => { if(user.unlockedMaps.includes(id)){ user.currentMap = id; ui.saveUser(); openMaps(); } },
     mapBuy: id => { const m = WZ.MAPS[id]; if(m && !user.unlockedMaps.includes(id) && spend(m.price)){ user.unlockedMaps.push(id); user.currentMap = id; WZ.toast(m.name + " unlocked!", "good"); ui.saveUser(); openMaps(); } },
     mapPlay: () => { ui.closeModal(); ui.startGame(); },
-    claimEvent: id => {
-        if(!WZ.isEventActive()) return WZ.toast("Christmas event has ended.", "bad");
-        const m = WZ.EVENT_MISSIONS.find(x => x.id === id);
-        if(!m || user.eventClaimed.includes(id) || eventProgress(m) < m.goal) return;
-        user.candy = WZ.safeInt(user.candy) + m.reward; user.eventClaimed.push(id);
-        ui.saveUser(); updateHome(); openEvents(); WZ.toast("+" + m.reward + " candy cones!", "good");
-    },
     titleEquip: id => { if(user.titles.includes(id)){ user.title = id; ui.saveUser(); updateHome(); openTitles(); } },
     charBuy: id => { const c = WZ.CHARACTERS[id]; if(spend(c.price)){ user.ownedCharacters.push(id); user.character = id; user.xp += 10; WZ.toast(c.name + " unlocked!", "good"); commit(); } },
-    charEquip: id => {
-        if(!WZ.CHARACTERS[id]) return;
-        if(isAdmin()) user.ownedCharacters = [...new Set([...(user.ownedCharacters || []), id])];
-        if(!user.ownedCharacters.includes(id)){ WZ.toast("Unlock this character first.", "bad"); return; }
-        user.character = id; ui.saveUser(); updateHome(); openShop();
-    },
+    charEquip: id => { user.character = id; commit(); },
     weaponBuy: id => { const w = WZ.WEAPONS[id]; if(spend(w.price)){ user.ownedWeapons.push(id); user.weapon = id; user.xp += 10; WZ.toast(w.name + " unlocked!", "good"); commit(); } },
     weaponEquip: id => { user.weapon = id; commit(); },
     skinBuy: id => { const s = WZ.SKINS[id]; if(spend(s.price)){ user.ownedSkins.push(id); user.skin[s.weapon] = id; user.xp += 5; WZ.toast(s.name + " skin unlocked!", "good"); commit(); } },
     skinEquip: id => { user.skin[WZ.SKINS[id].weapon] = id; commit(); },
     upgBuy: id => { const u = WZ.UPGRADES.find(x => x.id === id), lvl = WZ.safeInt(user.upgrades[id]); if(u && spend(upgPrice(u, lvl))){ user.upgrades[id] = lvl + 1; user.xp += 10; commit(); } },
+    menuOpen: id => { const b = $(id); if(b) b.click(); },
+    claimEvent: id => {
+        const m = WZ.EVENT_MISSIONS.find(x => x.id === id);
+        if(!m || user.eventClaimed.includes(id) || eventProgress(m) < m.goal) return;
+        user.candy += m.reward; user.eventClaimed.push(id);
+        WZ.toast("+" + m.reward + " candy cones", "good"); ui.saveUser(); updateHome(); openEvents();
+    },
     claimMission: () => {
         const m = WZ.MISSIONS[user.missionIndex % WZ.MISSIONS.length];
         if(missionProgress(m) < m.goal) return;
@@ -608,13 +520,6 @@ const A = {
         const { d, can, streak } = dailyState(); if(!can) return;
         const r = DAILY[streak % 7]; user.coins += r; d.last = todayStr(); d.streak = streak + 1;
         WZ.toast("+" + r + " coins", "good"); ui.saveUser(); updateHome(); openReward();
-    },
-    redeemCode: () => {
-        const code = String($("redeemInput").value || "").trim().toUpperCase();
-        if(!/^[A-Z0-9_-]{3,24}$/.test(code)) return WZ.toast("Enter a valid code.", "bad");
-        if(!user || !user.pw) return WZ.toast("Please log in again before redeeming.", "bad");
-        if(!WZ.online || !WZ.online.redeemCode(code)) return WZ.toast("Could not connect. Try again.", "bad");
-        const msg = $("redeemMsg"); if(msg) msg.textContent = "Checking code...";
     },
     sendGift: () => {
         const target = WZ.normalizeId($("giftTarget").value), amount = WZ.safeInt($("giftAmount").value);
@@ -628,20 +533,6 @@ const A = {
     },
     toggle: k => { WZ.settings[k] = !WZ.settings[k]; WZ.saveSettings(); ui.openSettings(); },
     blood: v => { WZ.settings.blood = +v; WZ.saveSettings(); ui.openSettings(); },
-    powerEquip: id => {
-        if(!isAdmin() || !adminUnlocked) return;
-        if(id === "doom_launcher"){
-            user.ownedWeapons = [...new Set([...(user.ownedWeapons || []), id])];
-            user.weapon = id;
-            user.skin = user.skin || {}; user.skin.doom_launcher = "lmg_phoenix";
-            user.adminPowerUnlocked = true;
-        } else if(id === "void_reaper"){
-            user.ownedCharacters = [...new Set([...(user.ownedCharacters || []), id])];
-            user.character = id;
-            user.adminPowerUnlocked = true;
-        } else return;
-        ui.saveUser(); updateHome(); openAdminPowerShop();
-    },
     adminUnlock: async () => {
         const entered = $("adminPass").value;
         const hash = await WZ.sha256(entered);
@@ -650,12 +541,6 @@ const A = {
             return;
         }
         adminUnlocked = true; openAdmin();
-    },
-    adminGame: v => {
-        if(!isAdmin() || !adminUnlocked) return;
-        const parts=String(v||'').split(':');
-        const result=WZ.game.adminAction(parts[0],parts[1]);
-        WZ.toast(result.message,result.ok?'good':'bad');
     },
     adm: v => {
         if(!isAdmin() || !adminUnlocked) return;
@@ -678,18 +563,31 @@ ui.boot = async function(){
     ["authId", "authPw"].forEach(i => $(i).addEventListener("keydown", e => { if(e.key === "Enter") doAuth(false); }));
     $("logoutBtn").onclick = logout;
     $("playBtn").onclick = () => ui.startGame();
+    $("eventBanner").onclick = openEvents;
+    $("eventBanner").onkeydown = e => { if(e.key === "Enter") openEvents(); };
+    $("rankBtn").onclick = openTitles;
+    $("menuBtn").onclick = () => {
+        const opt = (id, label) => `<button class="menuYellow" data-act="menuOpen" data-arg="${id}">${label}</button>`;
+        openModal("MENU", `<div class="infoCard"><div class="menuGrid">
+            ${opt("multiBtn", "🌐 ONLINE")}
+            ${CFG.FEATURES.gifting ? opt("giftBtn", "💝 GIFT") : ""}
+            ${CFG.FEATURES.dailyRewards ? opt("rewardBtn", "🎁 DAILY REWARD") : ""}
+            ${opt("helpBtn", "❓ HELP")}
+            </div></div>`);
+    };
+    $("mapPrev").onclick = () => cycleMap(-1);
+    $("mapNext").onclick = () => cycleMap(1);
+    $("mapNameBtn").onclick = () => $("mapsBtn").click();
     $("shopBtn").onclick = () => openShop();
     $("missionsBtn").onclick = openMissions;
     $("mapsBtn").onclick = openMaps;
     $("eventsBtn").onclick = openEvents;
     $("titleView").onclick = openTitles;
     $("rewardBtn").onclick = openReward;
-    $("redeemBtn").onclick = openRedeem;
     $("giftBtn").onclick = openGift;
     $("multiBtn").onclick = openMulti;
     $("helpBtn").onclick = openHelp;
     $("adminBtn").onclick = openAdmin;
-    $("gameAdminBtn").onclick = openAdmin;
     $("settingsBtn").onclick = ui.openSettings;
     $("modalClose").onclick = ui.closeModal;
     $("modal").addEventListener("pointerdown", e => { if(e.target === $("modal")) ui.closeModal(); });
@@ -701,7 +599,7 @@ ui.boot = async function(){
 
     // load art with progress
     await WZ.assets.load(p => { $("loadFill").style.width = Math.round(p * 100) + "%"; });
-    // Zombie animation frames are generated lazily when first needed.
+    WZ.zombie.bakeAll();
     $("loading").classList.add("hidden");
 
     // resume session

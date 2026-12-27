@@ -12,11 +12,12 @@ handlers.BOARD = m => { const cb = net.boardCb; net.boardCb = null; if(cb) cb(m.
 
 /* ask the server for every account's best score (works before login) */
 function fetchBoard(cb){
-    net.boardCb = cb;
+    net.boardCb = cb; net.quiet = true;
     connect(() => send({ type: "LEADERBOARD" }));
 }
 
 function say(text, ok){
+    if(net.quiet) return;                       // home-screen board check: stay silent
     const el = $("onMsg");
     if(el){ el.textContent = text; el.classList.toggle("ok", !!ok); }
     else WZ.toast(text, ok ? "good" : "bad");
@@ -143,7 +144,7 @@ handlers.ERROR = m => {
 /* ---------- public ---------- */
 WZ.online = {
     fetchBoard,
-    open(){ render(); },
+    open(){ net.quiet = false; render(); },
     init(){
         $("modalBody").addEventListener("click", e => {
             const b = e.target.closest("[data-on]"); if(b) act(b.dataset.on);

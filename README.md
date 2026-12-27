@@ -8,7 +8,8 @@ Zombie-survival shooter built with plain HTML5 Canvas + JavaScript and packaged 
 - Realistic blood: airborne spray, mist, gibs, persistent floor stains, corpses
 - Twin-stick touch controls + keyboard/mouse, pause, auto-pause on app switch
 - Synthesized sound effects (no audio files), haptics, settings
-- Runs offline. No ads, no analytics, no network calls.
+- Runs offline. No ads, no analytics. Online co-op is optional (see below).
+- Online co-op (2-8 players), server accounts, titles, bosses every 5 waves.
 
 ```
 warzone/
@@ -30,7 +31,7 @@ warzone/
 ├─ art-source/           your original PNG sheets (kept for re-processing)
 ├─ scripts/              build.js, dev-server.js, process_art.py (+ art/ pipeline)
 ├─ resources/            icon + splash sources for @capacitor/assets
-├─ server/               multiplayer relay prototype (not wired into the client yet)
+├─ server/               online co-op server (ws.js, coop-sim.js, accounts.js, server.js)
 ├─ store/                Play Store / App Store listing, privacy policy, screenshots, graphics
 ├─ docs/                 build guides, asset guide, architecture, release checklist
 ├─ capacitor.config.json
@@ -47,6 +48,30 @@ You can also just double-click `www/index.html` - it works from `file://`.
 
 **Controls** - desktop: WASD/arrows move, mouse aim, click fire, R reload, Esc pause.
 Phone: left thumb moves, right thumb aims and fires, ⟳ reloads.
+
+## Online co-op
+
+Run the server (needs Node 18+, no packages to install):
+
+```bash
+node server/server.js        # port 3000, WebSocket path /ws, health check /health
+```
+
+Point the game at it in `www/js/config.js` (`ONLINE_URL`):
+- Same Wi-Fi: `ws://YOUR-COMPUTER-IP:3000/ws`
+- Hosted over HTTPS: `wss://YOUR-SERVER-ADDRESS/ws`
+
+Accounts are saved to `server/data/accounts.json` (change with the `WZ_DATA` environment variable).
+Rebuild the game after changing the address (`node scripts/build.js dev` or `npm run build:release`).
+
+Tests:
+
+```bash
+node server/test/coop-sim.test.js
+node server/test/online.e2e.js
+```
+
+Publishing the game on GitHub Pages and hosting the server on Render are covered in the setup guide.
 
 ## Ship it
 
@@ -72,6 +97,7 @@ npm run android         # builds release web bundle, syncs, opens Android Studio
 
 1. Change `appId` in `capacitor.config.json` (`com.yourstudio.warzone`) - it can never change after release.
 2. `npm run build:release` flips `CONFIG.BUILD` to `"release"`, which **removes the admin console**.
+   Set `ONLINE_URL` to your public `wss://` address before building a release.
    In dev builds anyone who registers as NITIN / NAMAN / LOVEKESH becomes admin.
 3. Fill in the `[PLACEHOLDERS]` in `store/privacy-policy.md` and host it on a public URL.
 4. Read the IP note in `docs/RELEASE_CHECKLIST.md` about the Cowboy character.

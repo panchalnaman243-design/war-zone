@@ -71,8 +71,6 @@ ui.showHome = function(){
     user = WZ.normalizeUser(user); ui.saveUser(user);
     show("home"); updateHome();
     $("adminBtn").classList.toggle("hidden", !isAdmin());
-    $("giftBtn").classList.toggle("hidden", !CFG.FEATURES.gifting);
-    $("rewardBtn").classList.toggle("hidden", !CFG.FEATURES.dailyRewards);
     cancelAnimationFrame(heroRaf);
     const loop = t => {
         if($("home").classList.contains("hidden")) return;
@@ -82,10 +80,19 @@ ui.showHome = function(){
     heroRaf = requestAnimationFrame(loop);
 };
 
+/* step through the maps you own (lobby map picker) */
+function cycleMap(dir){
+    const list = WZ.MAP_ORDER.filter(id => user.unlockedMaps.includes(id));
+    if(!list.length) return;
+    const i = list.indexOf(user.currentMap);
+    user.currentMap = list[(i + dir + list.length) % list.length];
+    ui.saveUser(); updateHome();
+}
 function updateHome(){
     const u = user;
     $("coinsView").textContent = fmt(u.coins);
     $("candyView").textContent = fmt(u.candy);
+    $("battleMapName").textContent = (WZ.MAPS[u.currentMap] || WZ.MAPS.city).name;
     document.body.classList.toggle("xmasLobby", !!(WZ.EVENT && WZ.EVENT.active));
     $("levelView").textContent = u.level;
     $("playerNameView").textContent = u.id;
@@ -496,6 +503,7 @@ const A = {
     skinBuy: id => { const s = WZ.SKINS[id]; if(spend(s.price)){ user.ownedSkins.push(id); user.skin[s.weapon] = id; user.xp += 5; WZ.toast(s.name + " skin unlocked!", "good"); commit(); } },
     skinEquip: id => { user.skin[WZ.SKINS[id].weapon] = id; commit(); },
     upgBuy: id => { const u = WZ.UPGRADES.find(x => x.id === id), lvl = WZ.safeInt(user.upgrades[id]); if(u && spend(upgPrice(u, lvl))){ user.upgrades[id] = lvl + 1; user.xp += 10; commit(); } },
+    menuOpen: id => { const b = $(id); if(b) b.click(); },
     claimEvent: id => {
         const m = WZ.EVENT_MISSIONS.find(x => x.id === id);
         if(!m || user.eventClaimed.includes(id) || eventProgress(m) < m.goal) return;
@@ -555,6 +563,21 @@ ui.boot = async function(){
     ["authId", "authPw"].forEach(i => $(i).addEventListener("keydown", e => { if(e.key === "Enter") doAuth(false); }));
     $("logoutBtn").onclick = logout;
     $("playBtn").onclick = () => ui.startGame();
+    $("eventBanner").onclick = openEvents;
+    $("eventBanner").onkeydown = e => { if(e.key === "Enter") openEvents(); };
+    $("rankBtn").onclick = openTitles;
+    $("menuBtn").onclick = () => {
+        const opt = (id, label) => `<button class="menuYellow" data-act="menuOpen" data-arg="${id}">${label}</button>`;
+        openModal("MENU", `<div class="infoCard"><div class="menuGrid">
+            ${opt("multiBtn", "🌐 ONLINE")}
+            ${CFG.FEATURES.gifting ? opt("giftBtn", "💝 GIFT") : ""}
+            ${CFG.FEATURES.dailyRewards ? opt("rewardBtn", "🎁 DAILY REWARD") : ""}
+            ${opt("helpBtn", "❓ HELP")}
+            </div></div>`);
+    };
+    $("mapPrev").onclick = () => cycleMap(-1);
+    $("mapNext").onclick = () => cycleMap(1);
+    $("mapNameBtn").onclick = () => $("mapsBtn").click();
     $("shopBtn").onclick = () => openShop();
     $("missionsBtn").onclick = openMissions;
     $("mapsBtn").onclick = openMaps;

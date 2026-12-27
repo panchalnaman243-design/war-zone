@@ -10,6 +10,8 @@ const rand = WZ.rand, clamp = WZ.clamp;
 
 let canvas, ctx, section;
 let W = 0, H = 0, dpr = 1, S = 1, charH = 160;
+let fireHeld = false;                    // FIRE button held
+const PLAYER_SCALE = 2;                  // player sprite drawn a little larger (hit distances stay the same)
 let raf = 0, lastT = 0, running = false, paused = false, ended = false;
 let bgCanvas = null;
 const keys = {};
@@ -56,11 +58,25 @@ function drawDecor(g, kind, P){
             g.lineTo(W, H); g.closePath(); g.globalAlpha = .55 - k * .12; g.fill(); g.globalAlpha = 1;
         }
     } else if(kind === "snow"){
+        // snowy pines
         for(let x = 40 * S, i = 0; x < W; x += 130 * S, i++){
-            const y = H * (.3 + ((i * 29) % 7) / 100), h = (70 + (i % 3) * 18) * S;
-            g.fillStyle = "#1f5a3a";
-            g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 26 * S, y); g.lineTo(x + 26 * S, y); g.closePath(); g.globalAlpha = .7; g.fill();
-            g.fillStyle = "#e6f3ff"; g.fillRect(x - 3 * S, y, 6 * S, 10 * S); g.globalAlpha = .6; g.fillRect(x - 20 * S, y - 10 * S, 40 * S, 5 * S); g.globalAlpha = 1;
+            const y = H * (.3 + ((i * 29) % 7) / 100), h = (80 + (i % 3) * 18) * S;
+            g.fillStyle = "#1f5a3a"; g.globalAlpha = .8;
+            g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 30 * S, y); g.lineTo(x + 30 * S, y); g.closePath(); g.fill();
+            g.fillStyle = "#f2faff"; g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 14 * S, y - h * .55); g.lineTo(x + 14 * S, y - h * .55); g.closePath(); g.fill();
+            g.fillStyle = "#6b4a2b"; g.fillRect(x - 3 * S, y, 6 * S, 10 * S); g.globalAlpha = 1;
+        }
+        // decorated Christmas tree in the middle
+        const tx = W * .5, ty = H * .62, th = 150 * S;
+        g.fillStyle = "#14502f"; g.beginPath(); g.moveTo(tx, ty - th); g.lineTo(tx - 46 * S, ty); g.lineTo(tx + 46 * S, ty); g.closePath(); g.fill();
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(tx, ty - th - 6 * S, 7 * S, 0, Math.PI * 2); g.fill();
+        const lights = ["#ff4d5e", "#ffd23f", "#4dd2ff", "#ff7ad9"];
+        for(let k = 0; k < 14; k++){ g.fillStyle = lights[k % 4]; g.beginPath(); g.arc(tx + Math.cos(k * 2.3) * 28 * S, ty - th * .2 + ((k * 37) % 90) * S * .9 - 45 * S, 3.5 * S, 0, Math.PI * 2); g.fill(); }
+        // gift boxes along the ground
+        for(let x = 20 * S, i = 0; x < W; x += 56 * S, i++){
+            g.fillStyle = i % 2 ? "#c81e2c" : "#1f9d55";
+            g.fillRect(x, H * .9, 36 * S, 26 * S);
+            g.fillStyle = "#ffd23f"; g.fillRect(x + 15 * S, H * .9, 6 * S, 26 * S);
         }
     } else if(kind === "tombs"){
         for(let x = 30 * S, i = 0; x < W; x += 110 * S, i++){
@@ -74,6 +90,18 @@ function drawDecor(g, kind, P){
     }
 }
 
+/* artwork backgrounds (maps with an `image`): loaded once, then the arena is rebuilt when it arrives */
+const mapImgs = {};
+function mapImage(src){
+    if(!mapImgs[src]){
+        const im = new Image();
+        im.onload = () => { if(G && G.map && G.map.image === src && running) buildBackground(); };
+        im.src = src; mapImgs[src] = im;
+    }
+    const im = mapImgs[src];
+    return im.complete && im.naturalWidth ? im : null;
+}
+
 function buildBackground(){
     const M = (G && G.map) || WZ.MAPS.city, P = M.bg;
     bgCanvas = document.createElement("canvas");
@@ -83,6 +111,18 @@ function buildBackground(){
     const gr = g.createRadialGradient(W * .5, H * .55, 20, W * .5, H * .55, Math.max(W, H) * .75);
     gr.addColorStop(0, P.c1); gr.addColorStop(.55, P.c2); gr.addColorStop(1, P.c3);
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const art = M.image ? mapImage(M.image) : null;
+    if(art){
+        // artwork arena: cover the screen, light tint for readability, then the vignette
+        const s = Math.max(W / art.naturalWidth, H / art.naturalHeight);
+        const dw = art.naturalWidth * s, dh = art.naturalHeight * s;
+        g.drawImage(art, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        g.fillStyle = `rgba(0,10,20,${M.dim ?? .18})`; g.fillRect(0, 0, W, H);
+        const v2 = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .8);
+        v2.addColorStop(0, "rgba(0,0,0,0)"); v2.addColorStop(1, "rgba(0,0,0,.55)");
+        g.fillStyle = v2; g.fillRect(0, 0, W, H);
+        return;
+    }
     // perspective-ish floor grid
     g.strokeStyle = P.grid; g.lineWidth = 1;
     const gy0 = H * .22;
@@ -171,6 +211,16 @@ function initOnce(){
     $("serumBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); drinkSerum(); });
     $("reloadBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); startReload(); });
     $("pauseBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); pause(); });
+    const fb = $("fireBtn");
+    fb.addEventListener("pointerdown", e => {
+        e.stopPropagation(); e.preventDefault();
+        if(!running || paused) return;
+        WZ.isTouch = true; fireHeld = true; fb.classList.add("on");
+        try{ fb.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    const fireUp = e => { e.stopPropagation(); fireHeld = false; fb.classList.remove("on"); };
+    fb.addEventListener("pointerup", fireUp);
+    fb.addEventListener("pointercancel", fireUp);
     $("resumeBtn").onclick = () => resume();
     $("pauseSettingsBtn").onclick = () => WZ.ui && WZ.ui.openSettings();
     $("quitBtn").onclick = () => quit();
@@ -179,11 +229,20 @@ function initOnce(){
 }
 
 function showStick(id, ox, oy, dx, dy){
+    if(id === "stickL"){ $("joyKnob").style.transform = `translate(${dx * .6}px,${dy * .6}px)`; return; }   // fixed joystick knob
     const el = $(id); el.classList.add("on");
     el.style.left = ox + "px"; el.style.top = oy + "px";
     el.querySelector(".knob").style.transform = `translate(${dx}px,${dy}px)`;
 }
-function hideStick(id){ $(id).classList.remove("on"); }
+function hideStick(id){
+    if(id === "stickL"){ $("joyKnob").style.transform = "translate(0px,0px)"; return; }
+    $(id).classList.remove("on");
+}
+function nearestZombie(p){
+    let best = null, bd = Infinity;
+    for(const z of G.zombies){ if(z.dying) continue; const d = Math.hypot(z.x - p.x, z.y - p.y); if(d < bd){ bd = d; best = z; } }
+    return best;
+}
 
 /* ---------------------------------------------------------
    RUN LIFECYCLE
@@ -239,7 +298,7 @@ function start(user, online){
 }
 
 function beginWave(first){
-    G.need = 4 + G.wave * 2;
+    G.need = G.wave === 1 ? 4 : 4 + G.wave * 2;      // wave 1 is a gentle start: 4 zombies
     G.killsWave = 0; G.spawned = 0; G.spawnT = 500;
     G.bossPending = G.wave % 5 === 0;
     banner(G.wave % 5 === 0 ? `WAVE ${G.wave}  -  BOSS!` : `WAVE ${G.wave}`);
@@ -254,7 +313,7 @@ function banner(text){
 function pause(){
     if(!running || paused || ended || (G && G.puzzlePending)) return;
     paused = true; cancelAnimationFrame(raf);
-    mouse.down = false; stick.move.id = stick.aim.id = null; stick.aim.active = false;
+    mouse.down = false; fireHeld = false; stick.move.id = stick.aim.id = null; stick.aim.active = false;
     hideStick("stickL"); hideStick("stickR");
     $("pauseOverlay").classList.remove("hidden");
 }
@@ -437,7 +496,7 @@ function showPuzzle(){
     overlay.classList.remove("hidden");
     // drop held keys / touch sticks so the player does not drift while solving
     for(const k in keys) keys[k] = false;
-    mouse.down = false; stick.move.id = stick.aim.id = null; stick.aim.active = false;
+    mouse.down = false; fireHeld = false; stick.move.id = stick.aim.id = null; stick.aim.active = false;
     hideStick("stickL"); hideStick("stickR");
     const pool = (G.map && G.map.puzzles) || PUZZLE_TYPES;   // each arena has its own puzzle set
     const type = pool[WZ.randInt(0, pool.length - 1)];
@@ -785,12 +844,18 @@ function update(dt, f){
 
     /* ---- aim target & facing ---- */
     let target = null, firing = false;
-    const geo0 = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH, facing: P.facing, aim: P.facing > 0 ? 0 : Math.PI, bob: bobPx });
+    const geo0 = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH * PLAYER_SCALE, facing: P.facing, aim: P.facing > 0 ? 0 : Math.PI, bob: bobPx });
     const pivot = geo0.anchor;
     if(stick.aim.id !== null && stick.aim.active){
         let dx = stick.aim.x - stick.aim.ox, dy = stick.aim.y - stick.aim.oy;
         let a = Math.atan2(dy, dx);
         if(G.aimAssist) a = assistAngle(pivot, a);
+        target = { x: pivot.x + Math.cos(a) * 420, y: pivot.y + Math.sin(a) * 420 };
+        firing = true;
+    }else if(fireHeld){
+        // FIRE button held: shoot at the nearest zombie (drag the right side to aim by hand instead)
+        const z = nearestZombie(pivot);
+        const a = z ? Math.atan2(z.y - pivot.y, z.x - pivot.x) : (P.facing > 0 ? 0 : Math.PI);
         target = { x: pivot.x + Math.cos(a) * 420, y: pivot.y + Math.sin(a) * 420 };
         firing = true;
     }else if(WZ.isTouch && !mouse.has){
@@ -827,7 +892,7 @@ function update(dt, f){
     G.squash *= Math.pow(.86, f); G.flashT = Math.max(0, G.flashT - dt); G.hurtT = Math.max(0, G.hurtT - dt);
     G.noAmmoT = Math.max(0, G.noAmmoT - dt);
     const aimOverride = G.reloading ? (P.facing > 0 ? .75 : Math.PI - .75) : null;
-    const geo = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH, facing: P.facing,
+    const geo = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH * PLAYER_SCALE, facing: P.facing,
         target, aim: aimOverride, recoil: G.recoil, bob: bobPx });
     G.geo = geo; G.bobPx = bobPx;
     if(firing && !G.reloading) shoot(geo, target);
@@ -918,7 +983,7 @@ function shoot(geo, target){
     const wp = G.wp, P = G.player;
     G.ammo--; G.nextShot = now + G.fireDelay;
     // muzzle at rest (without recoil offset) so recoil never bends aim
-    const g0 = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH, facing: P.facing, target, recoil: 0, bob: G.bobPx });
+    const g0 = WZ.fighter.geometry({ char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH * PLAYER_SCALE, facing: P.facing, target, recoil: 0, bob: G.bobPx });
     const m = g0.muzzle;
     let ang = Math.hypot(target.x - m.x, target.y - m.y) > 70 ? Math.atan2(target.y - m.y, target.x - m.x) : g0.barrel;
     const dmg = wp.damage * G.dmgMul;
@@ -1049,7 +1114,7 @@ function spawnLogic(dt){
     const st = ZSTAT[type], w = G.wave;
     const baseHp = 35 + w * 9;
     const hp = type === "boss" ? 500 + w * 60 : baseHp * st.hp;
-    const h = charH * st.size;
+    const h = charH * PLAYER_SCALE * st.size / ZSTAT.normal.size;   // normal zombie = player height
     const variants = WZ.ZOMBIE_TYPES[type].shirts.length;
     G.zombies.push({
         type, variant: (Math.random() * variants) | 0, bulk: st.bulk,
@@ -1246,7 +1311,7 @@ function render(){
 function drawPlayer(){
     const P = G.player;
     const dead = G.hp <= 0;
-    const o = { char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH, facing: P.facing,
+    const o = { char: G.user.character, skin: G.skin, x: P.x, y: P.y, h: charH * PLAYER_SCALE, facing: P.facing,
         target: G.target, aim: G.reloading ? (P.facing > 0 ? .75 : Math.PI - .75) : null,
         recoil: G.recoil, bob: G.bobPx || 0, squash: G.squash, hurt: G.hurtT / 260,
         tilt: dead ? P.facing * .5 : 0 };
@@ -1309,7 +1374,7 @@ function sendMove(){
 function newNetZombie(z){
     const type = z.type === "boss" ? "boss" : "normal";
     const shirts = WZ.ZOMBIE_TYPES[type].shirts.length;
-    return { id: z.id, type, variant: z.id % shirts, bulk: ZSTAT[type].bulk, h: charH * ZSTAT[type].size,
+    return { id: z.id, type, variant: z.id % shirts, bulk: ZSTAT[type].bulk, h: charH * PLAYER_SCALE * ZSTAT[type].size / ZSTAT.normal.size,
              x: 0, y: 0, hp: z.hp, maxhp: z.maxhp, dmg: 7, speed: 1, anim: Math.random() * 8,
              hit: 0, stagger: 0, kx: 0, atk: 0, atkCd: 0, face: 1, dying: false, dt: 0, wob: 0 };
 }
@@ -1366,7 +1431,7 @@ function drawRemote(r){
     const skin = WZ.SKINS[r.skin] ? r.skin : WZ.defaultSkin("pistol");
     ctx.save();
     if(!r.alive) ctx.globalAlpha = .4;
-    WZ.fighter.draw(ctx, { char: ch, skin, x: r.x, y: r.y, h: charH, facing: r.facing, target: null,
+    WZ.fighter.draw(ctx, { char: ch, skin, x: r.x, y: r.y, h: charH * PLAYER_SCALE, facing: r.facing, target: null,
         aim: r.facing > 0 ? 0 : Math.PI, recoil: 0, bob: 0, squash: 0, hurt: 0, tilt: 0 });
     ctx.globalAlpha = 1;
     ctx.font = `600 ${Math.round(13 * Math.max(.7, S))}px "Segoe UI", Arial, sans-serif`;

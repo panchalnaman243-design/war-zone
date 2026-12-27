@@ -1,3 +1,31 @@
+## 1.4.0 - Christmas Chaos event
+
+- EVENTS button on the home screen: event missions pay CANDY CONES (🍬). Candy cones replace nothing; coins are unchanged.
+- Christmas lobby look during the event (snowfall, red and green top bar).
+- New arena: CHRISTMAS LAND (snowy pines), 800 coins.
+- New gun skins (CHRISTMAS CHAOS): rifle, sniper, shotgun and LMG.
+- New character: FROST (blue), 25,000 coins.
+- Gameplay: serum and reload buttons hidden; joystick and aim stick stay.
+
+## 1.3.4 - Leaderboard for all players
+
+- Home leaderboard shows every online account from any device, ranked by best kills in one match. It falls back to this device's accounts if the server is unreachable.
+- New server request LEADERBOARD returns public scores only (no coins or passwords).
+
+## 1.3.3 - Wave 100 boss serum drop
+
+- The wave 100 boss has a 20% chance to drop a random serum into your stock (offline only; skipped if your stock is full).
+
+## 1.3.2 - Puzzles off, weapon and skin prices halved
+
+- Wave-end puzzles are turned off (FEATURES.puzzles = false in config.js). Set it to true to bring them back.
+- Weapon and gun skin prices are halved.
+
+## 1.3.1 - Faster coin income
+
+- Each zombie kill pays 0.5 coins (offline and online). Half coins add up; whole coins are paid out.
+- Each cleared wave pays 10 coins (was 3 to 4 offline, 3 online). Online coins are rounded down at payout.
+
 ## 1.3.0 - Plate path puzzle and bosses every 5 waves
 
 - New puzzle PLATE PATH (City and Factory): a safe path of plates flashes one at a time. Step on the same plates in the same order. Any other plate is a trap. The path gets longer as waves go up.

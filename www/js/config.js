@@ -23,7 +23,7 @@ WZ.CONFIG = {
        To set a passcode: open the game, open the browser console (F12) and run
            await WZ.sha256("type-your-own-secret-phrase-here")
        then paste the hex string it prints below. The plain phrase is never stored in the code. */
-    ADMIN_PASSCODE_HASH: "dca0c608df82a28db66e46636649225d2a6868b99a7ea6e2e721fca26cf38f6f",   // empty = admin panel stays locked. Set your own hash locally, never in shared zips
+    ADMIN_PASSCODE_HASH: "",   // empty = admin panel stays locked. Set your own hash locally, never in shared zips
 
     FEATURES: {
         multiplayer: true,       // online co-op (needs the server running, see CONFIG.ONLINE_URL)
@@ -54,7 +54,7 @@ WZ.CONFIG = {
 
     /* online co-op server. On a phone, replace localhost with your PC's LAN IP,
        e.g. ws://192.168.1.20:3000/ws. Use wss:// once the server is on https. */
-    ONLINE_URL: "ws://localhost:3000/ws"
+    ONLINE_URL: "wss://war-zone-online-qkl1.onrender.com/ws"
 };
 
 /* ---------------------------------------------------------
@@ -142,9 +142,11 @@ WZ.CHARACTERS = {
     hitman:   { id: "hitman",   name: "HITMAN",   price: 100000, speed: 1.14, health: 100, damage: 1.30, reload: .82,
                 bio: "Quiet. Precise. Expensive." },
     frost:    { id: "frost",    name: "FROST",    price: 25000,  speed: 1.02, health: 110, damage: 1.10, reload: .94,
-                bio: "Winter operator. Cold hands, steady aim." }
+                bio: "Winter operator. Cold hands, steady aim." },
+    ops:      { id: "ops",      name: "OPS",      price: 15000,  speed: 1.10, health: 110, damage: 1.20, reload: .90,
+                bio: "Masked operator. Mission first, identity never." }
 };
-WZ.CHARACTER_ORDER = ["civilian", "cowboy", "soldier", "hitman", "frost"];
+WZ.CHARACTER_ORDER = ["civilian", "cowboy", "soldier", "hitman", "frost", "ops"];
 
 /* ---------------------------------------------------------
    UPGRADE RINGS  (all 8 are now actually applied in game.js)
@@ -203,8 +205,9 @@ WZ.MAPS = {
 WZ.MAPS.christmas = {
     id: "christmas", name: "CHRISTMAS LAND", price: 800, decor: "snow", puzzles: ["simon", "tap", "math"],
     desc: "Snowy pines and frozen streets. Event arena.",
-    preview: "linear-gradient(135deg,#2d4c6e,#0a1424)",
-    bg: { c1: "#1b2f4a", c2: "#0e1a2c", c3: "#050a14", grid: "rgba(200,230,255,.07)", crack: "rgba(0,0,0,.3)", accent: "#2d4c6e" }
+    preview: "url(assets/maps/christmas.jpg) center / cover",
+    image: "assets/maps/christmas.jpg", dim: .5,   // darker arena, lanterns glow less
+    bg: { c1: "#3a6f9a", c2: "#1d3f63", c3: "#0a1a2e", grid: "rgba(230,245,255,.12)", crack: "rgba(10,20,40,.35)", accent: "#e8f6ff" }
 };
 WZ.MAP_ORDER = ["city", "desert", "graveyard", "factory", "christmas"];
 
