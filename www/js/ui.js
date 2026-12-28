@@ -74,7 +74,7 @@ ui.showHome = function(){
     cancelAnimationFrame(heroRaf);
     const loop = t => {
         if($("home").classList.contains("hidden")) return;
-        WZ.fighter.preview($("heroCanvas"), user.character, WZ.activeSkin(user), { bob: Math.sin(t / 520) * 2.5 });
+        WZ.fighter.preview($("heroCanvas"), user.character, WZ.activeSkin(user), { px: .50, fill: .84, bob: Math.sin(t / 520) * 2.5 });
         heroRaf = requestAnimationFrame(loop);
     };
     heroRaf = requestAnimationFrame(loop);
