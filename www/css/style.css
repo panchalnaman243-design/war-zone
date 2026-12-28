@@ -428,3 +428,22 @@ html.fxBlur .screen{filter:none}
 #home .heroInfo{z-index:4}
 #home .eventBannerImg{z-index:5}
 #home .mapCard{z-index:5}
+
+/* ---------- FINAL LOBBY WALLPAPER CLEANUP ---------- */
+/* The old HITMAN is baked into scene.webp; never paint that image in the lobby. */
+#home,
+#home::before,
+#home::after,
+#home .heroCol,
+#home .heroCol::before,
+#home .heroCol::after{
+  background-image:none !important;
+}
+#home{
+  background-color:#061522 !important;
+  background:radial-gradient(ellipse at 50% 42%,#173b59 0%,#091b2c 56%,#030a12 100%) !important;
+}
+#home .heroCol{
+  background-color:transparent !important;
+  background:transparent !important;
+}
