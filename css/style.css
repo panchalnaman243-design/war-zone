@@ -509,3 +509,56 @@ html.fxBlur .screen{filter:none}
 body.xmasLobby::before{opacity:.78;background-size:130px 150px,85px 115px,55px 70px}
 body.xmasLobby .topbar{background:none}
 @media(max-width:900px){#home .heroCol{border-radius:12px}}
+
+
+/* ---------- HIGH-VISIBILITY CHRISTMAS LOBBY OVERRIDE ---------- */
+#home{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,215,125,.22),transparent 34%),
+    radial-gradient(ellipse at 8% 85%,rgba(170,20,48,.30),transparent 32%),
+    radial-gradient(ellipse at 92% 78%,rgba(12,145,82,.28),transparent 34%),
+    linear-gradient(135deg,#06131e 0%,#0a382d 42%,#102e43 72%,#07121d 100%) !important;
+}
+#home::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:58px;z-index:1;
+  pointer-events:none;border-bottom:1px solid rgba(255,222,155,.22);
+  background:
+    radial-gradient(circle at 5% 20px,#fff0ad 0 3px,rgba(255,194,70,.55) 4px,transparent 12px),
+    radial-gradient(circle at 15% 29px,#ff566b 0 4px,transparent 11px),
+    radial-gradient(circle at 25% 20px,#65f0ad 0 4px,transparent 11px),
+    radial-gradient(circle at 35% 29px,#fff0ad 0 3px,transparent 12px),
+    radial-gradient(circle at 45% 20px,#ff566b 0 4px,transparent 11px),
+    radial-gradient(circle at 55% 29px,#65f0ad 0 4px,transparent 11px),
+    radial-gradient(circle at 65% 20px,#fff0ad 0 3px,transparent 12px),
+    radial-gradient(circle at 75% 29px,#ff566b 0 4px,transparent 11px),
+    radial-gradient(circle at 85% 20px,#65f0ad 0 4px,transparent 11px),
+    radial-gradient(circle at 95% 29px,#fff0ad 0 3px,transparent 12px),
+    linear-gradient(180deg,rgba(5,18,25,.68),transparent);
+  filter:drop-shadow(0 0 8px rgba(255,208,105,.3));
+}
+#home .topbar{position:relative;z-index:3}
+#home .homeGrid{position:relative;z-index:2}
+#home .heroCol{
+  border:2px solid rgba(255,220,150,.52) !important;
+  box-shadow:inset 0 0 90px rgba(10,145,83,.2),0 0 28px rgba(255,198,88,.15),0 16px 45px rgba(0,0,0,.35) !important;
+}
+#home .panel{
+  border-color:rgba(255,220,150,.48) !important;
+  background:linear-gradient(145deg,rgba(8,57,42,.94),rgba(7,24,40,.94)) !important;
+}
+#home .menuList button{
+  min-height:38px;
+  border-width:1px !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+}
+#home .mapCard{border-width:2px !important}
+#home .mapCard .battlePlay{
+  color:#2b1600 !important;
+  border:2px solid #fff0bd !important;
+  font-weight:1000;
+}
+#home .eventBannerImg{filter:drop-shadow(0 0 14px rgba(255,210,105,.48)) drop-shadow(0 8px 18px rgba(0,0,0,.7)) !important}
+@media(max-width:900px){
+  #home::before{height:46px}
+  #home .heroCol{border-width:1px !important}
+}
