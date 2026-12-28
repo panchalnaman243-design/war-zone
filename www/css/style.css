@@ -447,3 +447,65 @@ html.fxBlur .screen{filter:none}
   background-color:transparent !important;
   background:transparent !important;
 }
+
+/* ---------- CHRISTMAS LOBBY THEME: festive, bright, character-safe ---------- */
+#home{
+  background:
+    radial-gradient(ellipse at 72% 20%,rgba(255,214,110,.22),transparent 24%),
+    radial-gradient(ellipse at 82% 78%,rgba(190,24,52,.22),transparent 30%),
+    radial-gradient(ellipse at 42% 55%,rgba(18,130,82,.24),transparent 38%),
+    linear-gradient(135deg,#061b24 0%,#0b342f 42%,#102c45 72%,#071722 100%) !important;
+  position:relative;
+}
+#home::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.7;
+  background:
+    radial-gradient(circle at 8% 16%,rgba(255,221,135,.28) 0 2px,transparent 4px),
+    radial-gradient(circle at 88% 30%,rgba(255,255,255,.22) 0 2px,transparent 5px),
+    radial-gradient(circle at 72% 84%,rgba(255,80,95,.2) 0 3px,transparent 7px),
+    linear-gradient(115deg,transparent 0 35%,rgba(255,255,255,.035) 50%,transparent 65%);
+}
+#home .homeGrid{position:relative;z-index:1}
+#home .heroCol{
+  border:1px solid rgba(255,220,150,.26);border-radius:18px;
+  box-shadow:inset 0 0 70px rgba(12,120,75,.12),0 16px 45px rgba(0,0,0,.25);
+}
+#home .heroCol::before{
+  background:
+    radial-gradient(ellipse at 52% 38%,rgba(255,211,128,.13),transparent 35%),
+    radial-gradient(ellipse at 50% 85%,rgba(14,119,75,.22),transparent 52%) !important;
+}
+#home .menuList button{
+  background:linear-gradient(110deg,rgba(133,17,37,.96),rgba(93,14,30,.96)) !important;
+  border:1px solid rgba(255,218,155,.55) !important;color:#fff8e8 !important;
+  box-shadow:0 3px 12px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.12);
+}
+#home .menuList button:nth-child(even){background:linear-gradient(110deg,rgba(11,111,67,.98),rgba(7,73,48,.98)) !important}
+#home .menuList button:hover{border-color:#ffe29a !important;filter:brightness(1.16)}
+#home .panel{
+  background:linear-gradient(145deg,rgba(7,45,39,.88),rgba(7,25,39,.9)) !important;
+  border:1px solid rgba(255,218,155,.34) !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06);
+  backdrop-filter:blur(2px) !important;-webkit-backdrop-filter:blur(2px) !important;
+}
+#home .topbar .chip{
+  border-color:rgba(255,220,150,.55);
+  background:linear-gradient(120deg,rgba(121,17,39,.92),rgba(8,82,55,.92));
+  box-shadow:0 3px 14px rgba(0,0,0,.22);
+}
+#home .mapCard{
+  background:linear-gradient(145deg,rgba(8,73,51,.96),rgba(95,15,34,.94)) !important;
+  border:1px solid rgba(255,222,155,.55) !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 22px rgba(255,205,120,.1);
+}
+#home .mapArrow{border-color:rgba(255,222,155,.55);background:#74172c}
+#home .mapCard .battlePlay{
+  background:linear-gradient(#ffe58a,#ffbd32) !important;
+  box-shadow:0 3px 0 #9d5c12,0 0 18px rgba(255,198,65,.24);
+}
+#home .eventBannerImg{
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(255,208,111,.22));
+}
+body.xmasLobby::before{opacity:.78;background-size:130px 150px,85px 115px,55px 70px}
+body.xmasLobby .topbar{background:none}
+@media(max-width:900px){#home .heroCol{border-radius:12px}}
