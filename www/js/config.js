@@ -141,12 +141,10 @@ WZ.CHARACTERS = {
                 bio: "Heavy armor, heavy firepower." },
     hitman:   { id: "hitman",   name: "HITMAN",   price: 100000, speed: 1.14, health: 100, damage: 1.30, reload: .82,
                 bio: "Quiet. Precise. Expensive." },
-    frost:    { id: "frost",    name: "FROST",    price: 25000,  speed: 1.02, health: 110, damage: 1.10, reload: .94,
-                bio: "Winter operator. Cold hands, steady aim." },
-    ops:      { id: "ops",      name: "OPS",      price: 15000,  speed: 1.10, health: 110, damage: 1.20, reload: .90,
+    ops:      { id: "ops",      name: "OPS",      price: 15000,  speed: 1.18, health: 160, damage: 1.65, reload: .70,
                 bio: "Masked operator. Mission first, identity never." }
 };
-WZ.CHARACTER_ORDER = ["civilian", "cowboy", "soldier", "hitman", "frost", "ops"];
+WZ.CHARACTER_ORDER = ["civilian", "cowboy", "soldier", "hitman", "ops"];
 
 /* ---------------------------------------------------------
    UPGRADE RINGS  (all 8 are now actually applied in game.js)
